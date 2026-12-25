@@ -11,7 +11,7 @@ function wp_init() {
     global.test_mode = false;
     global.test_suite = "core";
     for (var _i = 1; _i <= parameter_count(); ++_i) {
-        // --wp-test=<suite> runs one independent part of the integration test (see obj_test and tools/test.ps1).
+        // --wp-test=<suite> runs one independent part of the integration test (see o_test and tools/test.ps1).
         var _arg = parameter_string(_i);
         if (string_copy(_arg,1,9) == "--wp-test") {
             global.test_mode = true;
@@ -52,7 +52,7 @@ function wp_init() {
     global.page = "main";
     global.return_page = "main";
     global.text_page = 0;
-    global.text_return = rm_menu;
+    global.text_return = r_menu;
     global.pending_load = undefined;
     global.resume_text = false;
     global.notice = "";
@@ -62,11 +62,11 @@ function wp_init() {
     global.input_lock = 0;
     global.col = {bg:make_color_rgb(10,18,25),panel:make_color_rgb(17,29,37),line:make_color_rgb(57,77,83),text:make_color_rgb(230,229,215),muted:make_color_rgb(146,166,170),gold:make_color_rgb(213,175,101),teal:make_color_rgb(92,207,204),red:make_color_rgb(225,102,103),purple:make_color_rgb(167,125,231)};
     global.towers = [
-        {cost:90,damage:20,range:175,rate:0.55,sprite:spr_archer,object:obj_tower_archer,sound:snd_arrow},
-        {cost:135,damage:34,range:165,rate:1.05,sprite:spr_rune,object:obj_tower_rune,sound:snd_rune},
-        {cost:110,damage:11,range:155,rate:0.72,sprite:spr_frost,object:obj_tower_frost,sound:snd_frost}
+        {cost:90,damage:20,range:175,rate:0.55,sprite:spr_archer,object:o_tower_archer,sound:snd_arrow},
+        {cost:135,damage:34,range:165,rate:1.05,sprite:spr_rune,object:o_tower_rune,sound:snd_rune},
+        {cost:110,damage:11,range:155,rate:0.72,sprite:spr_frost,object:o_tower_frost,sound:snd_frost}
     ];
-    global.enemy_objects = [obj_skeleton,obj_brute,obj_runner,obj_boss];
+    global.enemy_objects = [o_skeleton,o_brute,o_runner,o_boss];
     global.enemy_sprites = [spr_skeleton,spr_brute,spr_runner,spr_boss];
     global.default_route = [[70,385],[145,385],[145,210],[350,210],[350,525],[560,525],[560,300],[775,300],[775,475],[965,475]];
     global.default_pads = [[84,266],[248,320],[250,116],[454,159],[460,406],[469,635],[660,413],[670,203],[870,203],[885,365],[891,611],[711,619]];
@@ -100,9 +100,9 @@ function wp_page(_page) {
     global.input_lock = 2;
 }
 function wp_active() {
-    return instance_exists(obj_game) && obj_game.ready && obj_game.result == 0 && global.page == "game";
+    return instance_exists(o_game) && o_game.ready && o_game.result == 0 && global.page == "game";
 }
-function wp_dt() { return wp_active() ? obj_game.sim_dt : 0; }
+function wp_dt() { return wp_active() ? o_game.sim_dt : 0; }
 function wp_spawn(_obj,_x,_y,_vars=undefined) {
     var _layer = layer_get_id("Instances");
     if (_layer == -1) _layer = layer_create(0,"Instances");

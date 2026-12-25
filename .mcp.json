@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gms": {
+      "command": "gms-mcp",
+      "env": { "GMS_MCP_TELEMETRY": "off" }
+    }
+  }
+}

@@ -12,7 +12,7 @@ from pathlib import Path
 import re, sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIXES = ('obj_', 'spr_', 'snd_', 'rm_', 'fnt_', 'scr_')
+PREFIXES = ('o_', 'spr_', 'snd_', 'r_', 'fnt_', 'scr_')
 TOKEN = re.compile(r'''
     (?P<lc>//[^\n]*) | (?P<bc>/\*.*?\*/) |
     (?P<str>@?"(?:[^"\\\n]|\\.)*") | (?P<str2>'(?:[^'\\\n]|\\.)*') |
@@ -126,7 +126,7 @@ def declared_locals(tokens):
 def main():
     problems, warnings = [], []
     yyp = (ROOT / 'Wall Protocol.yyp').read_text(encoding='utf-8-sig')
-    resources = set(re.findall(r'"name":"([A-Za-z0-9_]+)"', yyp)) | {'Room1'}
+    resources = set(re.findall(r'"name":"([A-Za-z0-9_]+)"', yyp)) | {'r_experiments'}
     files = sorted(p for p in ROOT.rglob('*.gml') if 'build' not in p.parts)
     parsed = {}
     for p in files:

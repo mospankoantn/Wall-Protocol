@@ -45,15 +45,15 @@ function wp_settings_save() {
     if(!wp_write_json(global.file_prefix+"settings.json",{version:1,language:global.lang,music:global.music_volume,sfx:global.sfx_volume,fullscreen:global.fullscreen,effects:global.effects,best_stars:global.best_stars,best_time:global.best_time}))wp_notice(wp_tr("Could not save options.","Не вдалося зберегти налаштування."));
 }
 function wp_snapshot() {
-    var _g=obj_game,_w=obj_wave;
+    var _g=o_game,_w=o_wave;
     var _data={version:WP_SAVE_VERSION,mode:global.mode,chapter:global.chapter,gold:_g.gold,hp:_g.base_hp,wave:_g.wave,kills:_g.kills,elapsed:_g.elapsed,time_scale:_g.time_scale,next_uid:_g.next_uid,route:_g.route,active:_w.active,spawn_index:_w.spawn_index,spawn_timer:_w.spawn_timer,towers:[],enemies:[],projectiles:[]};
-    with(obj_tower) {
+    with(o_tower) {
         array_push(_data.towers,{pad_key:pad_key,kind:tower_kind,level:level,invested:invested,cooldown:cooldown,x:x,y:y,mode:target_mode});
     }
-    with(obj_enemy) {
+    with(o_enemy) {
         if(hp>0)array_push(_data.enemies,{uid:uid,kind:enemy_kind,x:x,y:y,hp:hp,max_hp:max_hp,path_i:path_i,progress:progress,slow_t:slow_t,slow_factor:slow_factor});
     }
-    with(obj_projectile) {
+    with(o_projectile) {
         if(instance_exists(target)&&target.hp>0)array_push(_data.projectiles,{kind:shot_kind,x:x,y:y,target_uid:target.uid,shot_power:shot_power,tower_level:tower_level});
     }
     return _data;
@@ -116,7 +116,7 @@ function wp_read_save() {
 function wp_save(_quiet=false) { return wp_save_slot(0,_quiet); }
 // "Continue": resumes the newest readable slot.
 function wp_load() {
-    if(room==rm_test)return false;
+    if(room==r_test)return false;
     var _slot=wp_latest_slot();
     if(_slot<0) {wp_notice(wp_tr("Save is missing or damaged.","Збереження відсутнє або пошкоджене."));return false;}
     return wp_load_slot(_slot);
@@ -126,16 +126,16 @@ function wp_restore(_s) {
     // A save belongs to one story chapter / survival; the room must have been set up for it.
     if(wp_save_mode(_s)!=global.mode||wp_save_chapter(_s)!=global.chapter)return false;
     // Reject stale map saves safely, before modifying any instance or economy.
-    if(array_length(_s.route)!=array_length(obj_game.route))return false;
-    for(var _r=0;_r<array_length(_s.route);++_r)if(point_distance(_s.route[_r][0],_s.route[_r][1],obj_game.route[_r][0],obj_game.route[_r][1])>.01)return false;
+    if(array_length(_s.route)!=array_length(o_game.route))return false;
+    for(var _r=0;_r<array_length(_s.route);++_r)if(point_distance(_s.route[_r][0],_s.route[_r][1],o_game.route[_r][0],o_game.route[_r][1])>.01)return false;
     for(var _i=0;_i<array_length(_s.towers);++_i) {
         var _saved=_s.towers[_i],_pad=wp_pad_by_key(_saved.pad_key);
         if(!instance_exists(_pad)||point_distance(_pad.x,_pad.y,_saved.x,_saved.y)>.01)return false;
     }
-    with(obj_enemy)instance_destroy();with(obj_tower)instance_destroy();with(obj_projectile)instance_destroy();with(obj_effect)instance_destroy();
-    with(obj_build_pad)tower=noone;
-    obj_game.gold=_s.gold;obj_game.base_hp=_s.hp;obj_game.wave=_s.wave;obj_game.kills=_s.kills;obj_game.elapsed=_s.elapsed;obj_game.time_scale=_s.time_scale;obj_game.selected_pad=noone;
-    obj_wave.active=_s.active;obj_wave.spawn_index=_s.spawn_index;obj_wave.spawn_timer=_s.spawn_timer;obj_wave.queue=wp_wave_list(max(1,_s.wave));obj_wave.caption="";
+    with(o_enemy)instance_destroy();with(o_tower)instance_destroy();with(o_projectile)instance_destroy();with(o_effect)instance_destroy();
+    with(o_build_pad)tower=noone;
+    o_game.gold=_s.gold;o_game.base_hp=_s.hp;o_game.wave=_s.wave;o_game.kills=_s.kills;o_game.elapsed=_s.elapsed;o_game.time_scale=_s.time_scale;o_game.selected_pad=noone;
+    o_wave.active=_s.active;o_wave.spawn_index=_s.spawn_index;o_wave.spawn_timer=_s.spawn_timer;o_wave.queue=wp_wave_list(max(1,_s.wave));o_wave.caption="";
     for(var _j=0;_j<array_length(_s.towers);++_j) {
         var _t=_s.towers[_j],_p=wp_pad_by_key(_t.pad_key);
         var _new=wp_spawn(global.towers[_t.kind].object,_p.x,_p.y,{tower_kind:_t.kind,level:_t.level});
@@ -147,12 +147,12 @@ function wp_restore(_s) {
         _n.spawn_t=1;_n.uid=_e.uid;_n.hp=_e.hp;_n.max_hp=_e.max_hp;_n.path_i=_e.path_i;_n.progress=_e.progress;_n.slow_t=_e.slow_t;_n.slow_factor=_e.slow_factor;
         _lookup[$ string(_e.uid)]=_n;
     }
-    obj_game.next_uid=_s.next_uid;
+    o_game.next_uid=_s.next_uid;
     for(var _b=0;_b<array_length(_s.projectiles);++_b) {
         var _shot=_s.projectiles[_b];
-        wp_spawn(obj_projectile,_shot.x,_shot.y,{shot_kind:_shot.kind,target:_lookup[$ string(_shot.target_uid)],shot_power:_shot.shot_power,tower_level:_shot.tower_level});
+        wp_spawn(o_projectile,_shot.x,_shot.y,{shot_kind:_shot.kind,target:_lookup[$ string(_shot.target_uid)],shot_power:_shot.shot_power,tower_level:_shot.tower_level});
     }
     return true;
 }
 // New survival run (mode 0). Story chapters start with wp_story_start.
-function wp_new_game() {global.pending_load=undefined;global.resume_text=false;wp_rules_set(0,0);if(room==rm_game||room==rm_test)wp_room_goto(room);else wp_room_goto(rm_game);}
+function wp_new_game() {global.pending_load=undefined;global.resume_text=false;wp_rules_set(0,0);if(room==r_game||room==r_test)wp_room_goto(room);else wp_room_goto(r_game);}

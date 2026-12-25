@@ -51,8 +51,8 @@ function wp_slot_name(_slot) { return _slot==0?wp_tr("Autosave","Автозбе�
 
 // Writes the current battle to a slot, keeping the previous verified file as that slot's backup.
 function wp_save_slot(_slot,_quiet=false) {
-    if(room==rm_test||_slot<0||_slot>=WP_SLOTS)return false;
-    if(!instance_exists(obj_game)||!obj_game.ready||obj_game.result!=0)return false;
+    if(room==r_test||_slot<0||_slot>=WP_SLOTS)return false;
+    if(!instance_exists(o_game)||!o_game.ready||o_game.result!=0)return false;
     var _s=wp_snapshot();
     // The timestamp is added here (not in wp_snapshot) so that snapshots stay comparable in tests.
     _s.meta={stamp:date_current_datetime(),game:WP_VERSION};
@@ -71,12 +71,12 @@ function wp_save_slot(_slot,_quiet=false) {
     return _ok;
 }
 function wp_load_slot(_slot) {
-    if(room==rm_test||_slot<0||_slot>=WP_SLOTS)return false;
+    if(room==r_test||_slot<0||_slot>=WP_SLOTS)return false;
     var _r=wp_slot_read(_slot);
     if(is_undefined(_r)){wp_notice(wp_tr("Save is missing or damaged.","Збереження відсутнє або пошкоджене."));return false;}
     if(_r.recovered)wp_notice(wp_tr("Recovered the backup save.","Відновлено резервне збереження."));
     global.pending_load=_r.data;
-    wp_room_goto(rm_game);
+    wp_room_goto(r_game);
     return true;
 }
 function wp_delete_slot(_slot) {

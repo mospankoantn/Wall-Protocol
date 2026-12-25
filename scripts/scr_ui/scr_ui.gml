@@ -94,7 +94,7 @@ function wp_overlay() {
     switch(global.page) {
         case "language": _title="Language / Мова";_sub="Choose your language / Оберіть мову";break;
         case "options":_title=wp_tr("Options","Налаштування");_sub=wp_tr("Make yourself at home.","Налаштуйте гру під себе.");break;
-        case "pause":_title=room==rm_test?wp_tr("Test range paused","Полігон на паузі"):wp_tr("Watch suspended","Варту призупинено");_sub=room==rm_test?wp_tr("Resume to try the test controls.","Продовжіть, щоб почати тестування."):wp_tr("The wall can wait a moment.","Стіна зачекає на ваше повернення.");break;
+        case "pause":_title=room==r_test?wp_tr("Test range paused","Полігон на паузі"):wp_tr("Watch suspended","Варту призупинено");_sub=room==r_test?wp_tr("Resume to try the test controls.","Продовжіть, щоб почати тестування."):wp_tr("The wall can wait a moment.","Стіна зачекає на ваше повернення.");break;
         case "confirm_new":_title=global.confirm_kind=="story"?wp_tr("Begin the chapter?","Почати розділ?"):wp_tr("A new watch?","Нова варта?");_sub=wp_tr("This replaces your autosave. Manual slots are kept.","Це замінить автозбереження. Ручні слоти лишаться.");break;
         case "confirm_overwrite":_title=wp_tr("Overwrite ","Перезаписати ")+wp_slot_name(global.slot_target)+"?";_sub=wp_tr("The expedition saved there will be replaced.","Збережений там похід буде замінено.");break;
         case "confirm_delete":_title=wp_tr("Delete ","Видалити ")+wp_slot_name(global.slot_target)+"?";_sub=wp_tr("This cannot be undone.","Це неможливо скасувати.");break;
@@ -104,15 +104,15 @@ function wp_overlay() {
             wp_wrap(483,526,wp_tr("The Wall ends. The souls go free. The valley stands on its own.","Стіна завершиться. Душі стануть вільні. Долина вистоїть сама."),400);
             break;
         case "result":
-            _title=obj_game.result==1?wp_tr("The wall holds","Стіна вистояла"):wp_tr("The ward has fallen","Оберіг зруйновано");
-            _sub=wp_tr("Waves held: ","Відбиті хвилі: ")+string(obj_game.wave)+" / "+string(global.rules.total);
-            if(global.mode==1)_sub=wp_roman(global.chapter)+"  "+wp_chapter_title(global.chapter)+"   -   "+string(obj_game.wave)+" / "+string(global.rules.total);
-            wp_text(683,300,wp_tr("Enemies defeated: ","Знищено ворогів: ")+string(obj_game.kills),fnt_ui,global.col.gold,fa_center);
-            wp_text(683,328,wp_tr("Core integrity: ","Міцність ядра: ")+string(obj_game.base_hp)+" / 20",fnt_ui,global.col.teal,fa_center);
-            wp_text(683,356,wp_tr("Time: ","Час: ")+wp_clock(obj_game.elapsed),fnt_ui,global.col.muted,fa_center);
-            if(obj_game.result==1) {
-                wp_stars(683-12*2.4,404,min(wp_rating(obj_game.base_hp),floor(global.result_time/.45)),12);
-                if(obj_game.new_record&&global.result_time>1.6)wp_text(683,424,wp_tr("NEW RECORD","НОВИЙ РЕКОРД"),fnt_ui,global.col.gold,fa_center);
+            _title=o_game.result==1?wp_tr("The wall holds","Стіна вистояла"):wp_tr("The ward has fallen","Оберіг зруйновано");
+            _sub=wp_tr("Waves held: ","Відбиті хвилі: ")+string(o_game.wave)+" / "+string(global.rules.total);
+            if(global.mode==1)_sub=wp_roman(global.chapter)+"  "+wp_chapter_title(global.chapter)+"   -   "+string(o_game.wave)+" / "+string(global.rules.total);
+            wp_text(683,300,wp_tr("Enemies defeated: ","Знищено ворогів: ")+string(o_game.kills),fnt_ui,global.col.gold,fa_center);
+            wp_text(683,328,wp_tr("Core integrity: ","Міцність ядра: ")+string(o_game.base_hp)+" / 20",fnt_ui,global.col.teal,fa_center);
+            wp_text(683,356,wp_tr("Time: ","Час: ")+wp_clock(o_game.elapsed),fnt_ui,global.col.muted,fa_center);
+            if(o_game.result==1) {
+                wp_stars(683-12*2.4,404,min(wp_rating(o_game.base_hp),floor(global.result_time/.45)),12);
+                if(o_game.new_record&&global.result_time>1.6)wp_text(683,424,wp_tr("NEW RECORD","НОВИЙ РЕКОРД"),fnt_ui,global.col.gold,fa_center);
             }
             break;
     }
@@ -153,10 +153,10 @@ function wp_button_label(_action) {
         case "resume":return wp_tr("Resume","Продовжити");
         case "save":return wp_tr("Save game","Зберегти гру");
         case "load":return wp_tr("Load game","Завантажити гру");
-        case "menu":return room==rm_test||(instance_exists(obj_game)&&obj_game.result!=0)?wp_tr("Main menu","Головне меню"):wp_tr("Save & main menu","Зберегти й до меню");
+        case "menu":return room==r_test||(instance_exists(o_game)&&o_game.result!=0)?wp_tr("Main menu","Головне меню"):wp_tr("Save & main menu","Зберегти й до меню");
         case "text_next":return wp_tr("Next page","Наступна сторінка");
-        case "wave":return instance_exists(obj_wave)&&obj_wave.active?wp_tr("Wave in progress","Хвиля триває"):wp_tr("Start wave  [Space]","Почати хвилю [Пробіл]");
-        case "speed":return wp_tr("Speed ","Темп ")+string(obj_game.time_scale)+"x";
+        case "wave":return instance_exists(o_wave)&&o_wave.active?wp_tr("Wave in progress","Хвиля триває"):wp_tr("Start wave  [Space]","Почати хвилю [Пробіл]");
+        case "speed":return wp_tr("Speed ","Темп ")+string(o_game.time_scale)+"x";
         case "pause":return wp_tr("Pause [Esc]","Пауза [Esc]");
         case "build0":case "build1":case "build2":
             var _k=real(string_char_at(_action,6));return string(_k+1)+"  "+wp_tower_name(_k)+"   "+string(global.towers[_k].cost);
@@ -171,22 +171,22 @@ function wp_button_label(_action) {
     return _action;
 }
 function wp_button_enabled(_action) {
-    if(room==rm_test&&(_action=="save"||_action=="load"||_action=="guide"))return false;
-    if(_action=="lab_cycle")return !obj_wave.active;
+    if(room==r_test&&(_action=="save"||_action=="load"||_action=="guide"))return false;
+    if(_action=="lab_cycle")return !o_wave.active;
     switch(_action) {
         case "continue":case "load":case "loadgame":return wp_any_save();
         case "story_play":return global.story_sel<global.story.unlocked;
-        case "story_next":return instance_exists(obj_game)&&global.mode==1&&obj_game.result==1;
+        case "story_next":return instance_exists(o_game)&&global.mode==1&&o_game.result==1;
         case "slot0":case "slot1":case "slot2":case "slot3":
             var _slot=real(string_char_at(_action,5)),_state=global.slot_info[_slot].state;
             // Load: any readable slot. Save: manual slots only (the autosave belongs to the game).
             return global.slot_mode=="load"?(_state=="ok"||_state=="recovered"):_slot>0;
         case "delslot0":case "delslot1":case "delslot2":case "delslot3":return global.slot_info[real(string_char_at(_action,8))].state!="empty";
-        case "wave":return instance_exists(obj_wave)&&!obj_wave.active&&(room==rm_test||obj_game.wave<global.rules.total);
+        case "wave":return instance_exists(o_wave)&&!o_wave.active&&(room==r_test||o_game.wave<global.rules.total);
         case "build0":case "build1":case "build2":
             var _k=real(string_char_at(_action,6));
-            return instance_exists(obj_game.selected_pad)&&!instance_exists(wp_selected_tower())&&obj_game.gold>=global.towers[_k].cost;
-        case "upgrade":var _t=wp_selected_tower();return instance_exists(_t)&&_t.level<3&&obj_game.gold>=wp_upgrade_cost(_t);
+            return instance_exists(o_game.selected_pad)&&!instance_exists(wp_selected_tower())&&o_game.gold>=global.towers[_k].cost;
+        case "upgrade":var _t=wp_selected_tower();return instance_exists(_t)&&_t.level<3&&o_game.gold>=wp_upgrade_cost(_t);
         case "sell":case "target":return instance_exists(wp_selected_tower());
     }
     return true;
@@ -209,7 +209,7 @@ function wp_action(_action) {
         case "confirm_overwrite":wp_save_slot(global.slot_target);wp_slots_refresh();wp_page("slots");break;
         case "confirm_delete":wp_delete_slot(global.slot_target);wp_page("slots");break;
         case "cancel_slot":wp_page("slots");break;
-        case "sandbox":global.pending_load=undefined;global.resume_text=false;wp_room_goto(rm_test);break;
+        case "sandbox":global.pending_load=undefined;global.resume_text=false;wp_room_goto(r_test);break;
         case "continue":wp_load();break;
         case "load":case "loadgame":wp_slots_open("load");break;
         case "new":
@@ -223,27 +223,27 @@ function wp_action(_action) {
         case "language":wp_page("language");break;
         case "english":case "ukrainian":
             global.lang=_action=="english"?"en":"uk";global.language_chosen=true;global.notice_time=0;wp_settings_save();
-            if(room==rm_boot)wp_room_goto(rm_menu);else wp_page("options");break;
+            if(room==r_boot)wp_room_goto(r_menu);else wp_page("options");break;
         case "music":global.music_volume=round(global.music_volume*10)/10+.1;if(global.music_volume>1.01)global.music_volume=0;wp_audio_apply();wp_settings_save();break;
         case "sfx":global.sfx_volume=round(global.sfx_volume*10)/10+.1;if(global.sfx_volume>1.01)global.sfx_volume=0;wp_settings_save();break;
         case "fullscreen":global.fullscreen=!global.fullscreen;window_set_fullscreen(global.fullscreen);wp_settings_save();break;
         case "effects":global.effects=!global.effects;wp_settings_save();break;
         case "back":
-            if(room==rm_text){global.resume_text=global.text_return==rm_game;wp_room_goto(global.text_return);}else wp_page(global.return_page);break;
+            if(room==r_text){global.resume_text=global.text_return==r_game;wp_room_goto(global.text_return);}else wp_page(global.return_page);break;
         case "guide":case "credits":
-            global.text_page=_action=="credits"?2:0;global.text_return=instance_exists(obj_game)?rm_game:rm_menu;
-            if(instance_exists(obj_game)) { if(!wp_save()) break; global.pending_load=wp_read_save(); }
-            wp_room_goto(rm_text);break;
+            global.text_page=_action=="credits"?2:0;global.text_return=instance_exists(o_game)?r_game:r_menu;
+            if(instance_exists(o_game)) { if(!wp_save()) break; global.pending_load=wp_read_save(); }
+            wp_room_goto(r_text);break;
         case "text_next":global.text_page=(global.text_page+1)mod 3;break;
         case "pause":wp_page("pause");break;
         case "resume":wp_page("game");break;
         case "save":wp_slots_open("save");break;
         case "menu":
-            if(room!=rm_test&&instance_exists(obj_game)&&obj_game.result==0)if(!wp_save())break;
-            global.pending_load=undefined;wp_room_goto(rm_menu);break;
+            if(room!=r_test&&instance_exists(o_game)&&o_game.result==0)if(!wp_save())break;
+            global.pending_load=undefined;wp_room_goto(r_menu);break;
         case "wave":wp_start_wave();break;
-        case "speed":obj_game.time_scale=obj_game.time_scale==1?2:1;break;
-        case "build0":case "build1":case "build2":wp_build(obj_game.selected_pad,real(string_char_at(_action,6)));break;
+        case "speed":o_game.time_scale=o_game.time_scale==1?2:1;break;
+        case "build0":case "build1":case "build2":wp_build(o_game.selected_pad,real(string_char_at(_action,6)));break;
         case "upgrade":wp_upgrade(wp_selected_tower());break;
         case "sell":wp_sell(wp_selected_tower());break;
         case "target":wp_cycle_target(wp_selected_tower());break;
@@ -254,7 +254,7 @@ function wp_action(_action) {
 function wp_button_visible(_action) {
     switch(_action) {
         case "target":return instance_exists(wp_selected_tower());
-        case "story_next":return instance_exists(obj_game)&&global.mode==1&&obj_game.result==1;
+        case "story_next":return instance_exists(o_game)&&global.mode==1&&o_game.result==1;
     }
     return true;
 }

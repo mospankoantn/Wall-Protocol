@@ -58,7 +58,7 @@ def main():
             names=[i['name'] for i in instances];order=[i['name'] for i in item['instanceCreationOrder']]
             check(len(set(names))==len(names),f'Duplicate room instance {name}')
             check(set(names)==set(order) and len(names)==len(order),f'Broken instance creation order {name}')
-            check(instances[0]['objectId']['name']=='obj_app',f'App must be first in {name}')
+            check(instances[0]['objectId']['name']=='o_app',f'App must be first in {name}')
             for inst in instances:
                 obj=inst['objectId']['name'];check(obj in resources,f'Missing room object {obj}')
                 for prop in inst['properties']:

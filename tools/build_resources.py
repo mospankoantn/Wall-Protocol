@@ -20,8 +20,8 @@ def ref(kind, name): return {'name':name,'path':f'{kind}/{name}/{name}.yy'}
 def base(kind, name, version=''):
     return {'$'+kind:version,'%Name':name,'name':name,'resourceType':kind,'resourceVersion':'2.0'}
 project = read(ROOT/'Wall Protocol.yyp')
-object_template = read(ROOT/'objects/obj_game/obj_game.yy')
-room_template = read(ROOT/'rooms/Room1/Room1.yy')
+object_template = read(ROOT/'objects/o_game/o_game.yy')
+room_template = read(ROOT/'rooms/r_experiments/r_experiments.yy')
 sprite_template = read(ROOT/'sprites/spr_button/spr_button.yy')
 sound_template = read(ROOT/'sounds/snd_click/snd_click.yy')
 resources = [r for r in project['resources'] if r['id']['name']=='fnt_ua']
@@ -126,18 +126,18 @@ def obj(name,folder='Systems',spr=None,parent=None,persistent=False,properties=N
     register('objects',name,folder,data)
 def prop(name,value,typ=0):
     return {**base('GMObjectProperty',name,'v1'),'filters':[],'listItems':[],'multiselect':False,'rangeEnabled':False,'rangeMax':10.0,'rangeMin':0.0,'value':str(value),'varType':typ}
-objects=[('obj_app','Systems',None,None,True),('obj_game','Systems'),('obj_wave','Systems'),('obj_audio','Systems',None,None,True),('obj_splash','Interface'),('obj_menu','Interface'),('obj_text','Interface'),('obj_hud','Interface'),('obj_board','World'),('obj_core','World','spr_core'),('obj_portal','World','spr_portal'),('obj_effect','World'),('obj_projectile','World','spr_arrow'),('obj_test','Systems')]
+objects=[('o_app','Systems',None,None,True),('o_game','Systems'),('o_wave','Systems'),('o_audio','Systems',None,None,True),('o_splash','Interface'),('o_menu','Interface'),('o_text','Interface'),('o_hud','Interface'),('o_board','World'),('o_core','World','spr_core'),('o_portal','World','spr_portal'),('o_effect','World'),('o_projectile','World','spr_arrow'),('o_test','Systems')]
 for args in objects: obj(*args)
-obj('obj_button','Interface','spr_button',properties=[prop('action','"new"',2),prop('page','"main"',2),prop('button_w',360),prop('button_h',48),prop('nav_order',0)])
-obj('obj_path_node','World','spr_node',properties=[prop('node_order',0)])
-obj('obj_build_pad','World','spr_pad',properties=[prop('pad_key','"pad"',2)])
-obj('obj_decor','World','spr_tree',properties=[prop('decor_kind',0)])
-obj('obj_tower','Towers',properties=[prop('tower_kind',0),prop('level',1)])
-for name,spr,kind in [('obj_tower_archer','spr_archer',0),('obj_tower_rune','spr_rune',1),('obj_tower_frost','spr_frost',2)]:
-    obj(name,'Towers',spr,'obj_tower')
-obj('obj_enemy','Enemies',properties=[prop('enemy_kind',0)])
-for name,spr,kind in [('obj_skeleton','spr_skeleton',0),('obj_brute','spr_brute',1),('obj_runner','spr_runner',2),('obj_boss','spr_boss',3)]:
-    obj(name,'Enemies',spr,'obj_enemy')
+obj('o_button','Interface','spr_button',properties=[prop('action','"new"',2),prop('page','"main"',2),prop('button_w',360),prop('button_h',48),prop('nav_order',0)])
+obj('o_path_node','World','spr_node',properties=[prop('node_order',0)])
+obj('o_build_pad','World','spr_pad',properties=[prop('pad_key','"pad"',2)])
+obj('o_decor','World','spr_tree',properties=[prop('decor_kind',0)])
+obj('o_tower','Towers',properties=[prop('tower_kind',0),prop('level',1)])
+for name,spr,kind in [('o_tower_archer','spr_archer',0),('o_tower_rune','spr_rune',1),('o_tower_frost','spr_frost',2)]:
+    obj(name,'Towers',spr,'o_tower')
+obj('o_enemy','Enemies',properties=[prop('enemy_kind',0)])
+for name,spr,kind in [('o_skeleton','spr_skeleton',0),('o_brute','spr_brute',1),('o_runner','spr_runner',2),('o_boss','spr_boss',3)]:
+    obj(name,'Enemies',spr,'o_enemy')
 for path in sorted((ROOT/'scripts').glob('*/*.gml')):
     name=path.stem
     register('scripts',name,'Scripts',{**base('GMScript',name,'v1'),'isCompatibility':False,'isDnD':False})
@@ -162,44 +162,44 @@ def room(name,layout):
     data['layers'][0]['instances']=instances
     data['layers'][1]['colour']=4280162063
     data['layers'][1]['depth']=10000
-    button_layouts[name]=[i for i in layout if i[0]=='obj_button']
+    button_layouts[name]=[i for i in layout if i[0]=='o_button']
     data['instanceCreationOrder']=[{'name':i['name'],'path':f'rooms/{name}/{name}.yy'} for i in instances]
     register('rooms',name,'Rooms',data)
     (ROOT/'rooms'/name/'RoomCreationCode.gml').write_text('wp_room_setup();\n',encoding='utf-8',newline='\n')
-def button(x,y,action,page='main',w=360,order=0):return ('obj_button',x,y,{'action':action,'page':page,'button_w':w,'nav_order':order})
-common=[('obj_app',24,24),('obj_audio',64,24)]
+def button(x,y,action,page='main',w=360,order=0):return ('o_button',x,y,{'action':action,'page':page,'button_w':w,'nav_order':order})
+common=[('o_app',24,24),('o_audio',64,24)]
 options=[button(503,300,'music','options',360,0),button(503,360,'sfx','options',360,1),button(503,420,'fullscreen','options',360,2),button(503,480,'language','options',360,3),button(503,540,'effects','options',360,4),button(503,622,'back','options',360,5)]
 language=[button(503,355,'english','language',360,0),button(503,417,'ukrainian','language',360,1)]
-room('rm_boot',common+[('obj_splash',683,384)]+language)
+room('r_boot',common+[('o_splash',683,384)]+language)
 menu_buttons=[button(80,338,'continue','main',360,0),button(80,398,'new','main',360,1),button(80,458,'options','main',360,2),button(80,518,'guide','main',360,3),button(80,578,'credits','main',360,4),button(80,638,'quit','main',360,5)]
 confirm=[button(503,408,'confirm_new','confirm_new',360,0),button(503,470,'cancel','confirm_new',360,1)]
-room('rm_menu',common+[('obj_menu',0,0)]+menu_buttons+options+language+confirm)
-room('rm_text',common+[('obj_text',100,150),button(100,642,'back','text',300,0),button(930,642,'text_next','text',300,1)])
+room('r_menu',common+[('o_menu',0,0)]+menu_buttons+options+language+confirm)
+room('r_text',common+[('o_text',100,150),button(100,642,'back','text',300,0),button(930,642,'text_next','text',300,1)])
 route=[(38,385),(145,385),(145,210),(350,210),(350,525),(560,525),(560,300),(775,300),(775,475),(965,475)]
 pads=[(84,266),(248,320),(250,116),(454,159),(460,406),(469,635),(660,413),(670,203),(870,203),(885,365),(891,611),(711,619)]
-world=common+[('obj_game',1000,24),('obj_wave',1040,24),('obj_board',0,0),('obj_hud',1060,0),('obj_core',966,475),('obj_portal',40,385)]
-world += [('obj_path_node',x,y,{'node_order':i}) for i,(x,y) in enumerate(route)]
-world += [('obj_build_pad',x,y,{'pad_key':f'pad_{i:02}'}) for i,(x,y) in enumerate(pads)]
-for x,y,k in [(65,110,0),(167,93,0),(360,100,1),(553,110,0),(601,150,0),(752,120,0),(958,156,0),(1002,261,0),(84,555,0),(170,607,0),(280,669,0),(554,687,0),(1000,641,0),(52,696,0),(970,350,2),(1000,542,2),(975,420,3),(975,595,3),(243,454,1),(669,517,1),(393,650,4)]: world.append(('obj_decor',x,y,{'decor_kind':k}))
+world=common+[('o_game',1000,24),('o_wave',1040,24),('o_board',0,0),('o_hud',1060,0),('o_core',966,475),('o_portal',40,385)]
+world += [('o_path_node',x,y,{'node_order':i}) for i,(x,y) in enumerate(route)]
+world += [('o_build_pad',x,y,{'pad_key':f'pad_{i:02}'}) for i,(x,y) in enumerate(pads)]
+for x,y,k in [(65,110,0),(167,93,0),(360,100,1),(553,110,0),(601,150,0),(752,120,0),(958,156,0),(1002,261,0),(84,555,0),(170,607,0),(280,669,0),(554,687,0),(1000,641,0),(52,696,0),(970,350,2),(1000,542,2),(975,420,3),(975,595,3),(243,454,1),(669,517,1),(393,650,4)]: world.append(('o_decor',x,y,{'decor_kind':k}))
 game_buttons=[button(1084,168,'wave','game',258,0),button(1084,227,'speed','game',124,1),button(1218,227,'pause','game',124,2),button(1084,398,'build0','game',258,3),button(1084,458,'build1','game',258,4),button(1084,518,'build2','game',258,5),button(1084,584,'upgrade','game',258,6),button(1084,641,'sell','game',258,7)]
 pause=[button(503,290,'resume','pause',360,0),button(503,350,'save','pause',360,1),button(503,410,'load','pause',360,2),button(503,470,'options','pause',360,3),button(503,530,'guide','pause',360,4),button(503,590,'menu','pause',360,5)]
 result=[button(503,460,'retry','result',360,0),button(503,522,'menu','result',360,1)]
-room('rm_game',world+game_buttons+pause+options+language+result)
+room('r_game',world+game_buttons+pause+options+language+result)
 # Preserve the original resource as an editable practice room with the same systems.
-room('Room1',world+game_buttons+pause+options+language+result)
+room('r_experiments',world+game_buttons+pause+options+language+result)
 layout_code=['// Generated fallback defaults. Room-authored positions always win.','function wp_ensure_buttons() {','    var _layout=[];','    switch(room) {']
 for room_name,buttons in button_layouts.items():
     rows=[]
     for _,bx,by,values in buttons:
         rows.append('{x:'+str(bx)+',y:'+str(by)+',action:'+json.dumps(values['action'])+',page:'+json.dumps(values['page'])+',button_w:'+str(values['button_w'])+',nav_order:'+str(values['nav_order'])+'}')
     layout_code.append('        case '+room_name+': _layout=['+','.join(rows)+']; break;')
-layout_code += ['    }','    for(var _i=0;_i<array_length(_layout);++_i) {','        var _b=_layout[_i],_found=false;','        with(obj_button) if(action==_b.action&&page==_b.page)_found=true;','        if(!_found)wp_spawn(obj_button,_b.x,_b.y,_b);','    }','}']
+layout_code += ['    }','    for(var _i=0;_i<array_length(_layout);++_i) {','        var _b=_layout[_i],_found=false;','        with(o_button) if(action==_b.action&&page==_b.page)_found=true;','        if(!_found)wp_spawn(o_button,_b.x,_b.y,_b);','    }','}']
 layout_dir=ROOT/'scripts/scr_layout';layout_dir.mkdir(parents=True,exist_ok=True)
 (layout_dir/'scr_layout.gml').write_text('\n'.join(layout_code)+'\n',encoding='utf-8',newline='\n')
 if not any(r['id']['name']=='scr_layout' for r in resources):
     register('scripts','scr_layout','Scripts',{**base('GMScript','scr_layout','v1'),'isCompatibility':False,'isDnD':False})
 project['resources']=resources
-project['RoomOrderNodes']=[{'roomId':ref('rooms',n)} for n in ['rm_boot','rm_menu','rm_text','rm_game','Room1']]
+project['RoomOrderNodes']=[{'roomId':ref('rooms',n)} for n in ['r_boot','r_menu','r_text','r_game','r_experiments']]
 write('Wall Protocol.yyp',project)
 write('Wall Protocol.resource_order',{'FolderOrderSettings':[{'name':n,'order':i,'path':f'folders/{n}.yy'} for i,n in enumerate(folders)],'ResourceOrderSettings':[]})
 options=read(ROOT/'options/windows/options_windows.yy')

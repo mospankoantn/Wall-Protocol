@@ -1,49 +1,49 @@
 function wp_ensure(_object,_x=0,_y=0) {if(!instance_exists(_object))return wp_spawn(_object,_x,_y);return instance_find(_object,0);}
 function wp_room_setup() {
-    wp_init();wp_ensure(obj_app);wp_ensure(obj_audio);
-    if(room==rm_boot) {wp_ensure(obj_splash);wp_page("splash");wp_ensure_buttons();return;}
-    if(room==rm_menu) {wp_ensure(obj_menu);wp_page("main");wp_ensure_buttons();return;}
-    if(room==rm_text) {wp_ensure(obj_text,100,150);wp_page("text");wp_ensure_buttons();return;}
-    wp_ensure(obj_game);wp_ensure(obj_wave);wp_ensure(obj_board);wp_ensure(obj_hud);
+    wp_init();wp_ensure(o_app);wp_ensure(o_audio);
+    if(room==r_boot) {wp_ensure(o_splash);wp_page("splash");wp_ensure_buttons();return;}
+    if(room==r_menu) {wp_ensure(o_menu);wp_page("main");wp_ensure_buttons();return;}
+    if(room==r_text) {wp_ensure(o_text,100,150);wp_page("text");wp_ensure_buttons();return;}
+    wp_ensure(o_game);wp_ensure(o_wave);wp_ensure(o_board);wp_ensure(o_hud);
     // 1.4: the run (survival or a story chapter) decides rules, map layout and visual theme. A save to be loaded decides first.
-    if(room==rm_test)wp_rules_set(0,0);
+    if(room==r_test)wp_rules_set(0,0);
     else if(!is_undefined(global.pending_load))wp_rules_set(wp_save_mode(global.pending_load),wp_save_chapter(global.pending_load));
-    wp_map_apply(room==rm_test?0:global.rules.map);
-    wp_ensure(obj_core,966,475);wp_ensure(obj_portal,70,385);
-    if(instance_number(obj_path_node)<2) {
-        with(obj_path_node)instance_destroy();
-        for(var _i=0;_i<array_length(global.default_route);++_i) wp_spawn(obj_path_node,global.default_route[_i][0],global.default_route[_i][1],{node_order:_i});
+    wp_map_apply(room==r_test?0:global.rules.map);
+    wp_ensure(o_core,966,475);wp_ensure(o_portal,70,385);
+    if(instance_number(o_path_node)<2) {
+        with(o_path_node)instance_destroy();
+        for(var _i=0;_i<array_length(global.default_route);++_i) wp_spawn(o_path_node,global.default_route[_i][0],global.default_route[_i][1],{node_order:_i});
         show_debug_message("Wall Protocol: restored missing route markers.");
     }
     var _nodes=[];
-    with(obj_path_node)array_push(_nodes,id);
+    with(o_path_node)array_push(_nodes,id);
     array_sort(_nodes,function(_a,_b){return _a.node_order-_b.node_order;});
-    obj_game.route=[];
-    for(var _j=0;_j<array_length(_nodes);++_j)array_push(obj_game.route,[_nodes[_j].x,_nodes[_j].y]);
-    if(instance_number(obj_build_pad)==0) {
-        for(var _p=0;_p<array_length(global.default_pads);++_p)wp_spawn(obj_build_pad,global.default_pads[_p][0],global.default_pads[_p][1],{pad_key:"pad_"+(_p<10?"0":"")+string(_p)});
+    o_game.route=[];
+    for(var _j=0;_j<array_length(_nodes);++_j)array_push(o_game.route,[_nodes[_j].x,_nodes[_j].y]);
+    if(instance_number(o_build_pad)==0) {
+        for(var _p=0;_p<array_length(global.default_pads);++_p)wp_spawn(o_build_pad,global.default_pads[_p][0],global.default_pads[_p][1],{pad_key:"pad_"+(_p<10?"0":"")+string(_p)});
         show_debug_message("Wall Protocol: restored missing build pads.");
     }
     // Custom editor keys are retained. Duplicate default keys become unique by position.
     var _seen={};
-    with(obj_build_pad) {
+    with(o_build_pad) {
         if(pad_key=="pad"||variable_struct_exists(_seen,pad_key))pad_key="pad_"+string(round(x))+"_"+string(round(y));
         _seen[$ pad_key]=true;
     }
     // Towers can also be authored directly in the room. Link to the nearest pad.
-    with(obj_tower) {
-        var _pad=instance_nearest(x,y,obj_build_pad);
+    with(o_tower) {
+        var _pad=instance_nearest(x,y,o_build_pad);
         if(instance_exists(_pad)&&point_distance(x,y,_pad.x,_pad.y)<50&&!instance_exists(_pad.tower)) {_pad.tower=id;pad_key=_pad.pad_key;x=_pad.x;y=_pad.y;}
-        else {var _new=wp_spawn(obj_build_pad,x,y,{pad_key:"authored_"+string(round(x))+"_"+string(round(y))});_new.tower=id;pad_key=_new.pad_key;}
+        else {var _new=wp_spawn(o_build_pad,x,y,{pad_key:"authored_"+string(round(x))+"_"+string(round(y))});_new.tower=id;pad_key=_new.pad_key;}
     }
-    obj_game.ready=true;
-    obj_game.gold=global.rules.gold;
+    o_game.ready=true;
+    o_game.gold=global.rules.gold;
     wp_page("game");
-    if(room==rm_test){wp_sandbox_setup();wp_ensure_buttons();return;}
+    if(room==r_test){wp_sandbox_setup();wp_ensure_buttons();return;}
     var _loaded=false;
     if(!is_undefined(global.pending_load)) {
         _loaded=wp_restore(global.pending_load);global.pending_load=undefined;
-        if(!_loaded){wp_notice(wp_tr("The map changed. Your save was kept; start a new expedition.","Мапа змінилася. Збереження залишено; почніть новий похід."));obj_game.ready=false;wp_room_goto(rm_menu);return;}
+        if(!_loaded){wp_notice(wp_tr("The map changed. Your save was kept; start a new expedition.","Мапа змінилася. Збереження залишено; почніть новий похід."));o_game.ready=false;wp_room_goto(r_menu);return;}
     }
     wp_ensure_buttons();
     if(global.resume_text){wp_page("pause");global.resume_text=false;}
@@ -52,22 +52,22 @@ function wp_room_setup() {
     // Story chapters open with a briefing (skipped on retry and when resuming a save).
     if(global.mode==1&&!_loaded&&!global.skip_brief&&global.page=="game")wp_cutscene_start("brief",global.chapter,wp_story_lines("brief",global.chapter));
     global.skip_brief=false;
-    if(global.test_mode)wp_ensure(obj_test);
+    if(global.test_mode)wp_ensure(o_test);
 }
 function wp_pad_by_key(_key) {
-    for(var _i=0;_i<instance_number(obj_build_pad);++_i){var _p=instance_find(obj_build_pad,_i);if(_p.pad_key==_key)return _p;}
+    for(var _i=0;_i<instance_number(o_build_pad);++_i){var _p=instance_find(o_build_pad,_i);if(_p.pad_key==_key)return _p;}
     return noone;
 }
 function wp_selected_tower() {
-    if(!instance_exists(obj_game)||!instance_exists(obj_game.selected_pad))return noone;
-    return obj_game.selected_pad.tower;
+    if(!instance_exists(o_game)||!instance_exists(o_game.selected_pad))return noone;
+    return o_game.selected_pad.tower;
 }
 function wp_upgrade_cost(_tower) {return round(global.towers[_tower.tower_kind].cost*(.65+.35*_tower.level));}
 function wp_build(_pad,_kind) {
     if(!wp_active()||!instance_exists(_pad)||instance_exists(_pad.tower)||_kind<0||_kind>2)return false;
     var _cost=global.towers[_kind].cost;
-    if(obj_game.gold<_cost){wp_notice(wp_tr("Not enough aether.","Недостатньо ефіру."));wp_sound(snd_error,.7);return false;}
-    obj_game.gold-=_cost;
+    if(o_game.gold<_cost){wp_notice(wp_tr("Not enough aether.","Недостатньо ефіру."));wp_sound(snd_error,.7);return false;}
+    o_game.gold-=_cost;
     var _tower=wp_spawn(global.towers[_kind].object,_pad.x,_pad.y,{tower_kind:_kind});
     _tower.pad_key=_pad.pad_key;_pad.tower=_tower;
     wp_fx(_pad.x,_pad.y,1,global.col.gold,44);wp_fx(_pad.x,_pad.y-22,3,global.col.gold,46);wp_sound(snd_build);
@@ -76,31 +76,31 @@ function wp_build(_pad,_kind) {
 function wp_upgrade(_tower) {
     if(!wp_active()||!instance_exists(_tower)||_tower.level>=3)return false;
     var _cost=wp_upgrade_cost(_tower);
-    if(obj_game.gold<_cost){wp_notice(wp_tr("Not enough aether.","Недостатньо ефіру."));wp_sound(snd_error,.7);return false;}
-    obj_game.gold-=_cost;_tower.level++;_tower.invested+=_cost;_tower.cooldown=0;
+    if(o_game.gold<_cost){wp_notice(wp_tr("Not enough aether.","Недостатньо ефіру."));wp_sound(snd_error,.7);return false;}
+    o_game.gold-=_cost;_tower.level++;_tower.invested+=_cost;_tower.cooldown=0;
     wp_fx(_tower.x,_tower.y,1,global.col.gold,55);wp_fx(_tower.x,_tower.y-30,3,global.col.gold,60);wp_fx(_tower.x,_tower.y,0,global.col.gold,48);wp_sound(snd_upgrade,.9);
     return true;
 }
 function wp_sell(_tower) {
     if(!wp_active()||!instance_exists(_tower))return false;
-    obj_game.gold+=round(_tower.invested*.7);
+    o_game.gold+=round(_tower.invested*.7);
     var _pad=wp_pad_by_key(_tower.pad_key);if(instance_exists(_pad))_pad.tower=noone;
     wp_fx(_tower.x,_tower.y,1,global.col.gold,32);instance_destroy(_tower);wp_sound(snd_sell,.8);
     return true;
 }
 function wp_start_wave() {
-    if(room==rm_test&&wp_active()&&!obj_wave.active)obj_game.wave=obj_sandbox.test_wave-1;
-    if(!wp_active()||!instance_exists(obj_wave)||obj_wave.active||obj_game.wave>=global.rules.total)return false;
-    obj_game.wave++;
-    obj_wave.queue=wp_wave_list(obj_game.wave);obj_wave.spawn_index=0;obj_wave.spawn_timer=.6;obj_wave.active=true;obj_wave.banner_t=2.4;obj_wave.caption=wp_wave_caption(obj_game.wave);
-    wp_notice(wp_tr("Wave ","Хвиля ")+string(obj_game.wave)+wp_tr(" approaches."," наближається."));wp_sound(snd_horn,.9);wp_sound(snd_wave,.7);
+    if(room==r_test&&wp_active()&&!o_wave.active)o_game.wave=o_sandbox.test_wave-1;
+    if(!wp_active()||!instance_exists(o_wave)||o_wave.active||o_game.wave>=global.rules.total)return false;
+    o_game.wave++;
+    o_wave.queue=wp_wave_list(o_game.wave);o_wave.spawn_index=0;o_wave.spawn_timer=.6;o_wave.active=true;o_wave.banner_t=2.4;o_wave.caption=wp_wave_caption(o_game.wave);
+    wp_notice(wp_tr("Wave ","Хвиля ")+string(o_game.wave)+wp_tr(" approaches."," наближається."));wp_sound(snd_horn,.9);wp_sound(snd_wave,.7);
     return true;
 }
 function wp_fx(_x,_y,_kind,_color,_radius=30) {
     if(!global.effects)return;
-    wp_spawn(obj_effect,_x,_y,{fx_kind:_kind,tint:_color,radius:_radius});
+    wp_spawn(o_effect,_x,_y,{fx_kind:_kind,tint:_color,radius:_radius});
 }
-// Smooth room change: fade to black, switch rooms, fade back in (handled by obj_app). Instant in automated tests.
+// Smooth room change: fade to black, switch rooms, fade back in (handled by o_app). Instant in automated tests.
 function wp_room_goto(_room) {
     if(global.test_mode){room_goto(_room);return;}
     if(global.fade_dir>0)return;
@@ -110,12 +110,12 @@ function wp_shake(_amount) { if(global.effects)global.shake=max(global.shake,_am
 // A translucent copy of a fallen enemy that rises and dissolves.
 function wp_ghost(_enemy) {
     if(!global.effects)return;
-    wp_spawn(obj_effect,_enemy.x,_enemy.y,{fx_kind:4,tint:c_white,radius:0,ghost_sprite:_enemy.sprite_index,ghost_frame:floor(_enemy.walk_time)mod 2,ghost_face:_enemy.face});
+    wp_spawn(o_effect,_enemy.x,_enemy.y,{fx_kind:4,tint:c_white,radius:0,ghost_sprite:_enemy.sprite_index,ghost_frame:floor(_enemy.walk_time)mod 2,ghost_face:_enemy.face});
 }
 // Short floating text (aether gained, core damage). Purely cosmetic, so it follows the effects option.
 function wp_popup(_x,_y,_text,_color) {
     if(!global.effects)return;
-    wp_spawn(obj_effect,_x,_y,{fx_kind:2,tint:_color,radius:0,fx_text:_text});
+    wp_spawn(o_effect,_x,_y,{fx_kind:2,tint:_color,radius:0,fx_text:_text});
 }
 function wp_cycle_target(_tower) {
     if(!wp_active()||!instance_exists(_tower))return false;
@@ -127,7 +127,7 @@ function wp_damage(_enemy,_damage) {
     if(!instance_exists(_enemy)||_enemy.hp<=0)return;
     _enemy.hp-=_damage;_enemy.hit_flash=.12;
     if(_enemy.hp<=0) {
-        obj_game.gold+=_enemy.reward;obj_game.kills++;
+        o_game.gold+=_enemy.reward;o_game.kills++;
         wp_fx(_enemy.x,_enemy.y,0,global.col.gold,22);
         if(_enemy.enemy_kind==0)wp_sound(snd_hit,.35,.1);else wp_sound(snd_death,_enemy.enemy_kind==3?.9:.5,.08);
         wp_popup(_enemy.x,_enemy.y-34,"+"+string(_enemy.reward),global.col.gold);
@@ -138,19 +138,19 @@ function wp_damage(_enemy,_damage) {
 }
 // Keeps the best victory: more stars first, then the faster time. Stored with the settings.
 function wp_record_result() {
-    var _stars=wp_rating(obj_game.base_hp),_time=obj_game.elapsed;
+    var _stars=wp_rating(o_game.base_hp),_time=o_game.elapsed;
     var _better=_stars>global.best_stars||(_stars==global.best_stars&&(global.best_time<=0||_time<global.best_time));
     if(!_better)return;
-    global.best_stars=_stars;global.best_time=_time;obj_game.new_record=true;
+    global.best_stars=_stars;global.best_time=_time;o_game.new_record=true;
     wp_settings_save();
 }
 function wp_end_run(_result) {
-    if(obj_game.result!=0)return;
-    obj_game.result=_result;obj_game.base_hp=max(0,obj_game.base_hp);wp_page("result");
+    if(o_game.result!=0)return;
+    o_game.result=_result;o_game.base_hp=max(0,o_game.base_hp);wp_page("result");
     wp_sound(_result==1?snd_victory:snd_defeat);
-    if(room==rm_test)return;
+    if(room==r_test)return;
     if(_result==1) {
-        if(global.mode==1)wp_story_record(global.chapter,wp_rating(obj_game.base_hp),obj_game.elapsed);
+        if(global.mode==1)wp_story_record(global.chapter,wp_rating(o_game.base_hp),o_game.elapsed);
         else wp_record_result();
     }
     // Completed runs cannot be resumed as an already-finished combat state.
@@ -165,15 +165,15 @@ function wp_map_apply(_id) {
     if(_id==0)return;
     var _m=wp_map_data(_id);
     if(is_undefined(_m))return;
-    with(obj_path_node)instance_destroy();
-    with(obj_build_pad)instance_destroy();
-    with(obj_decor)instance_destroy();
-    with(obj_core)instance_destroy();
-    with(obj_portal)instance_destroy();
-    for(var _i=0;_i<array_length(_m.route);++_i)wp_spawn(obj_path_node,_m.route[_i][0],_m.route[_i][1],{node_order:_i});
-    for(var _p=0;_p<array_length(_m.pads);++_p)wp_spawn(obj_build_pad,_m.pads[_p][0],_m.pads[_p][1],{pad_key:"pad_"+(_p<10?"0":"")+string(_p)});
-    var _kinds=[obj_tree,obj_rocks,obj_brazier,obj_wall,obj_grave];
+    with(o_path_node)instance_destroy();
+    with(o_build_pad)instance_destroy();
+    with(o_decor)instance_destroy();
+    with(o_core)instance_destroy();
+    with(o_portal)instance_destroy();
+    for(var _i=0;_i<array_length(_m.route);++_i)wp_spawn(o_path_node,_m.route[_i][0],_m.route[_i][1],{node_order:_i});
+    for(var _p=0;_p<array_length(_m.pads);++_p)wp_spawn(o_build_pad,_m.pads[_p][0],_m.pads[_p][1],{pad_key:"pad_"+(_p<10?"0":"")+string(_p)});
+    var _kinds=[o_tree,o_rocks,o_brazier,o_wall,o_grave];
     for(var _d=0;_d<array_length(_m.decor);++_d)wp_spawn(_kinds[_m.decor[_d][0]],_m.decor[_d][1],_m.decor[_d][2]);
-    wp_spawn(obj_core,_m.core[0],_m.core[1]);
-    wp_spawn(obj_portal,_m.portal[0],_m.portal[1]);
+    wp_spawn(o_core,_m.core[0],_m.core[1]);
+    wp_spawn(o_portal,_m.portal[0],_m.portal[1]);
 }

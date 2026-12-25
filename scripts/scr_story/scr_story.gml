@@ -183,7 +183,7 @@ function wp_story_save() {
 function wp_story_record(_c,_stars,_time) {
     var _s=global.story;
     var _better=_stars>_s.stars[_c]||(_stars==_s.stars[_c]&&(_s.times[_c]<=0||_time<_s.times[_c]));
-    if(_better){_s.stars[_c]=_stars;_s.times[_c]=_time;if(instance_exists(obj_game))obj_game.new_record=true;}
+    if(_better){_s.stars[_c]=_stars;_s.times[_c]=_time;if(instance_exists(o_game))o_game.new_record=true;}
     _s.unlocked=max(_s.unlocked,min(WP_CHAPTERS,_c+2));
     wp_story_save();
 }
@@ -203,11 +203,11 @@ function wp_story_start(_chapter,_skip=false) {
     global.pending_load=undefined;global.resume_text=false;
     wp_rules_set(1,clamp(_chapter,0,WP_CHAPTERS-1));
     global.skip_brief=_skip;
-    wp_room_goto(rm_game);
+    wp_room_goto(r_game);
 }
 // After the result screen of a won chapter: epilogue, then the next chapter (or the final choice).
 function wp_story_epilogue() {
-    if(!instance_exists(obj_game)||global.mode!=1||obj_game.result!=1)return;
+    if(!instance_exists(o_game)||global.mode!=1||o_game.result!=1)return;
     wp_cutscene_start("epi",global.chapter,wp_story_lines("epi",global.chapter));
 }
 function wp_story_choose(_ending) {
@@ -255,7 +255,7 @@ function wp_cutscene_end() {
         case "end":
             global.pending_load=undefined;
             wp_notice(wp_tr("Story complete. Thank you for standing the watch.","Сюжет завершено. Дякуємо, що стояли на варті."));
-            wp_room_goto(rm_menu);
+            wp_room_goto(r_menu);
             break;
     }
 }
@@ -268,7 +268,7 @@ function wp_cutscene_advance() {
     wp_cutscene_set_line();
     wp_sound(snd_hover,.6);
 }
-// Per-frame input and typewriter, called from obj_app while the "story" page is shown.
+// Per-frame input and typewriter, called from o_app while the "story" page is shown.
 function wp_cutscene_step(_dt) {
     var _c=global.cutscene;
     _c.t+=_dt;
