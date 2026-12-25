@@ -208,7 +208,7 @@ function wp_test_content() {
             wp_delete_slot(3);wp_new_game(2,2);
         }},
         {wait:4,go:function(_check) {
-            _check(global.rules.endless&&global.difficulty==2&&o_game.gold==252,"endless survival starts on the chosen difficulty");
+            _check(global.rules.endless&&global.difficulty==2&&o_game.gold==266,"endless survival starts on the chosen difficulty");
             o_game.wave=11;_check(wp_start_wave()&&wp_save_slot(1,true),"endless battle saves");
             _check(wp_load_slot(1),"endless save loads");
         }},

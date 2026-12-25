@@ -144,7 +144,7 @@ function wp_overlay() {
             break;
     }
     wp_text(683,213,_title,fnt_heading,global.col.text,fa_center);
-    wp_text(683,265,_sub,fnt_ui,global.col.muted,fa_center);
+    wp_text(683,global.page=="pause"||global.page=="options"?259:265,_sub,fnt_ui,global.col.muted,fa_center);
 }
 function wp_button_label(_action) {
     if(string_copy(_action,1,4)=="lab_")return wp_sandbox_label(_action);

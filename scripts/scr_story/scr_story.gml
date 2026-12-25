@@ -11,19 +11,20 @@
 //   boss    waves that end with a Bone Colossus
 // _mode: 0 survival (eight waves), 1 story chapter, 2 endless survival. _difficulty: 0 calm, 1 standard, 2 relentless.
 function wp_rules_for(_mode,_chapter,_difficulty=1) {
-    var _r={map:0,total:8,gold:280,hpmult:1,offset:0,flavor:0,boss:[8]};
+    var _r={map:0,total:8,gold:280,hpmult:1.2,growth:.14,offset:0,flavor:0,boss:[8]};
     if(_mode==1)switch(clamp(_chapter,0,WP_CHAPTERS-1)) {
-        case 0: _r={map:0,total:5,gold:300,hpmult:.85,offset:0,flavor:5,boss:[]};break;
-        case 1: _r={map:1,total:6,gold:420,hpmult:.85,offset:1,flavor:1,boss:[]};break;
-        case 2: _r={map:2,total:7,gold:320,hpmult:1.2,offset:1,flavor:2,boss:[]};break;
-        case 3: _r={map:3,total:8,gold:340,hpmult:1.15,offset:1,flavor:3,boss:[8]};break;
-        default: _r={map:4,total:10,gold:380,hpmult:1.8,offset:2,flavor:4,boss:[5,10]};
+        case 0: _r={map:0,total:5,gold:300,hpmult:1.15,growth:.35,offset:0,flavor:5,boss:[]};break;
+        case 1: _r={map:1,total:6,gold:420,hpmult:1.05,growth:.22,offset:1,flavor:1,boss:[]};break;
+        case 2: _r={map:2,total:7,gold:320,hpmult:1.45,growth:.42,offset:1,flavor:2,boss:[]};break;
+        case 3: _r={map:3,total:8,gold:340,hpmult:1.3,growth:.17,offset:1,flavor:3,boss:[8]};break;
+        default: _r={map:4,total:10,gold:380,hpmult:1.9,growth:.22,offset:2,flavor:4,boss:[5,10]};
     }
     _r.endless=_mode==2;
-    if(_r.endless)_r.total=999;
-    _r.hpmult*=[.75,1,1.3][_difficulty];
-    _r.gold=round(_r.gold*[1.25,1,.9][_difficulty]);
-    _r.reward=[1.15,1,.92][_difficulty];
+    if(_r.endless){_r.total=999;_r.growth*=.5;}   // a slower climb, but it never stops
+    _r.hpmult*=[.8,1,1.08][_difficulty];
+    _r.growth*=[.75,1,.92][_difficulty];
+    _r.gold=round(_r.gold*[1.25,1,.95][_difficulty]);
+    _r.reward=[1.15,1,.96][_difficulty];
     return _r;
 }
 function wp_rules_set(_mode,_chapter,_difficulty=1) {

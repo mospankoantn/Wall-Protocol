@@ -1,6 +1,6 @@
 # Runs the integration test suites of the packaged game at the same time; every suite must pass.
 param(
-    [string[]]$Suites=@('campaign1','battles_uk','battles_en','campaign2','screens_uk','screens_en','content','core','sandbox','story'),
+    [string[]]$Suites=@('campaign1','battles_uk','battles_en','campaign2','screens_uk','screens_en','content','saga_uk','saga_en','core','sandbox','story'),
     [int]$Parallel=5,
     [int]$TimeoutSeconds=180
 )

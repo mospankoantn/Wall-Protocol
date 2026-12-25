@@ -1,7 +1,8 @@
 ticks++;
 // Campaign suites draw every tenth frame only; the simulation step is fixed, so results do not change.
 // Picture tours do the same until shortly before the picture.
-if(phase==13)draw_enable_drawevent(ticks mod 10==0);
+if(phase==70)draw_enable_drawevent(false);
+else if(phase==13)draw_enable_drawevent(ticks mod 10==0);
 else if(phase==50&&screen_i>=0&&!shot)draw_enable_drawevent(ticks mod 10==0||ticks>(variable_struct_exists(screens[screen_i],"wait")?screens[screen_i].wait:60)-5);else draw_enable_drawevent(true);
 switch(phase) {
     case 0:
@@ -16,7 +17,13 @@ switch(phase) {
             case "screens_uk":case "screens_en":case "battles_uk":case "battles_en":
                 global.lang=string_pos("_uk",global.test_suite)>0?"uk":"en";screens=string_pos("battles",global.test_suite)==1?wp_test_battles():wp_test_screens();screen_i=-1;phase=50;ticks=100000;exit;
             case "content":screens=wp_test_content();screen_i=0;phase=60;ticks=0;exit;
-            default:check(false,"known test suite: "+global.test_suite);exit;
+            case "saga_uk":case "saga_en":
+                global.lang=global.test_suite=="saga_uk"?"uk":"en";global.story=wp_story_default();campaign=0;saga={lines:0,ending:1,tall:"",shot:""};
+                wp_story_start(0,false);phase=90;ticks=0;exit;
+            case "perf":wp_story_start(2,true);phase=80;ticks=0;exit;
+            default:
+                if(string_pos("play_",global.test_suite)==1){play=wp_play_start(global.test_suite);phase=70;ticks=0;exit;}
+                check(false,"known test suite: "+global.test_suite);exit;
         }
         check(instance_number(o_build_pad)==12,"12 authored build pads");
         check(array_length(o_game.route)==10,"10 authored route nodes");
@@ -118,21 +125,9 @@ switch(phase) {
             draw_enable_drawevent(true);capture_name="wp_test_victory_"+string(campaign)+".png";
             phase=14;ticks=0;break;
         }
-        if(!o_wave.active&&last_wave!=o_game.wave) {
-            last_wave=o_game.wave;
-            var _order=[1,4,6,7,3,9,0,5,11,10,8,2];
-            var _kinds=[0,0,0,2,1,1,0,1,2,0,0,0];
-            for(var _i=0;_i<array_length(_order);++_i) {
-                var _n=_order[_i],_key="pad_"+(_n<10?"0":"")+string(_n),_p=wp_pad_by_key(_key);
-                if(!instance_exists(_p.tower))wp_build(_p,_kinds[_i]);
-            }
-            for(var _j=0;_j<array_length(_order);++_j) {
-                var _n=_order[_j],_p=wp_pad_by_key("pad_"+(_n<10?"0":"")+string(_n));
-                if(instance_exists(_p.tower))wp_upgrade(_p.tower);
-            }
-            o_game.time_scale=campaign+1;wp_start_wave();
-            test_log("Campaign "+string(campaign+1)+", wave "+string(o_game.wave)+", gold "+string(o_game.gold));
-        }
+        if(is_undefined(play))play=wp_play_new(true,campaign+1);
+        if(ticks mod 20==0)wp_play_step(play);
+        if(last_wave!=o_game.wave){last_wave=o_game.wave;test_log("Campaign "+string(campaign+1)+", wave "+string(o_game.wave)+", gold "+string(o_game.gold)+", core "+string(o_game.base_hp));}
         if(o_game.wave==5&&ticks mod 100==0){draw_enable_drawevent(true);capture_name="wp_test_battle_en.png";}
         break;
     case 14:
@@ -249,6 +244,52 @@ switch(phase) {
         if(ticks<screens[screen_i].wait)break;
         ticks=0;step_go=method(id,screens[screen_i].go);step_go(check);
         if(++screen_i>=array_length(screens))finish();
+        break;
+    case 70:
+        // Balance run: the outcome is reported, tools/balance.ps1 compares it with the goals.
+        if(ticks<4||ticks mod 20!=0)break;
+        if(ticks>150000){check(false,"balance run timeout");break;}
+        if(!wp_play_step(play))break;
+        stats=wp_play_stats(play);check(true,"battle ended without errors: "+json_stringify(stats));finish();break;
+    case 80:
+        // Frame time of the heaviest battle, without the 60 fps limit.
+        if(ticks==8)wp_perf_setup();
+        if(ticks>8)wp_perf_step();
+        if(ticks>120)array_push(frames,delta_time/1000);
+        if(array_length(frames)<1500)break;
+        array_sort(frames,true);var _sum=0;for(var _f=0;_f<1500;++_f)_sum+=frames[_f];
+        stats={average_ms:_sum/1500,median_ms:frames[750],p99_ms:frames[1485],worst_ms:frames[1499],width:surface_get_width(application_surface),height:surface_get_height(application_surface)};
+        check(frames[1485]<16.7,"heaviest battle at 3x keeps 60 fps: "+json_stringify(stats));
+        capture_name="wp_test_perf.png";phase=14;ticks=0;break;
+    case 90:
+        // The whole story: every line of every scene, five chapters (battles are won at once), the choice and both endings.
+        if(ticks<4||capture_name!="")break;
+        ticks=0;
+        if(room==r_menu&&global.page=="main") {
+            check(global.story.ending==saga.ending&&wp_story_validate(wp_read_json(global.file_prefix+"story.json")),"ending "+string(saga.ending)+" is saved");
+            if(saga.ending==2){check(saga.tall=="","all "+string(saga.lines)+" lines fit the panel"+saga.tall);finish();break;}
+            saga.ending=2;wp_story_start(WP_CHAPTERS-1,true);break;
+        }
+        switch(global.page) {
+            case "story":
+                var _c=global.cutscene;
+                if(_c.done)break;
+                saga.lines++;_c.chars=_c.len;_c.t=5;
+                draw_set_font(fnt_ui);
+                if(_c.lines[_c.i].who!=4&&string_count("\n",_c.text)>2)saga.tall+=" / "+_c.kind+string(_c.chapter)+"."+string(_c.i);
+                if(_c.i==array_length(_c.lines)-1&&saga.shot!=_c.kind+string(_c.chapter)+string(saga.ending)) {
+                    saga.shot=_c.kind+string(_c.chapter)+string(saga.ending);global.notice_time=0;
+                    capture_name="wp_test_"+_c.kind+string(_c.chapter+1)+(_c.kind=="end"?"_"+string(saga.ending):"")+".png";break;
+                }
+                wp_cutscene_advance();break;
+            case "game":
+                check(global.mode==1&&global.chapter==(saga.ending==2?WP_CHAPTERS-1:campaign),"chapter "+string(global.chapter+1)+" begins after its scene");
+                wp_end_run(1);break;
+            case "result":campaign++;wp_action("story_next");break;
+            case "choice":
+                if(saga.shot!="choice"+string(saga.ending)){saga.shot="choice"+string(saga.ending);global.notice_time=0;global.overlay_t=1;capture_name="wp_test_choice.png";break;}
+                wp_action(saga.ending==1?"choice_keep":"choice_free");break;
+        }
         break;
     case 40:
         if(ticks<120)break;

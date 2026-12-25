@@ -6,7 +6,7 @@
 #macro WP_STUDIO "Eclipse Wire"
 #macro WP_SAVE_VERSION 4
 #macro WP_GUIDE_PAGES 5
-#macro WP_VERSION "1.4"
+#macro WP_VERSION "1.5"
 
 function wp_init() {
     if (variable_global_exists("wp_ready")) return;

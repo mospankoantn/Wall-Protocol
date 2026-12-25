@@ -1,5 +1,25 @@
 # Verification
 
+## Version 1.5 (25 December 2026): compiled, run and measured
+
+Runtime 2026.1.1.30, Windows VM build. This also covers everything added in 1.2-1.4, which had never been compiled before; the sections below are kept as history.
+
+- `tools/verify.ps1`: GML and metadata checks, gms-mcp lint and diagnostics, build, then **275 runtime checks in 12 suites**, all passed. One gms-mcp diagnostic is excused: it reports `icon.ico` as missing although the file exists and is embedded in the executable.
+- New in 1.5: `content` (107 checks: rules, towers, paths, enemies, abilities, save format 4, real files of formats 2 and 3), `saga_uk` / `saga_en` (every line of every scene, five chapters, both endings; battles are won at once there), `screens_*` and `battles_*` (pictures of the main screens and all five maps in both languages, inspected by eye).
+- Full battles (`tools/balance.ps1`, real game, fixed step). *good* uses all systems, *new* builds in order and only between waves:
+
+| Difficulty | good | new |
+| --- | --- | --- |
+| Calm | wins everything, core 20 | wins everything, core 20 |
+| Standard | wins everything, core 19-20 | wins I, II, III and V; loses IV and survival near the end |
+| Relentless | wins everything, core 8-20 | wins I and II, loses the rest |
+
+- Endless watch: *good* reaches wave 23 / 19 / 14 on calm / standard / relentless. A run with half enemy health cleared 25 waves without a runtime error.
+- Heaviest battle (every foundation built, 60 enemies of all kinds, fire, snow, 3x speed, 1366x768): 4.0 ms per frame on average, 99th percentile 6.0 ms, worst 15.6 ms on the developer's PC.
+- Audio: peaks, loudness and loop seams measured only.
+
+**Not done:** nobody has listened to the audio, played by hand, started the project from the IDE or tried another computer. Alt-Tab auto-pause and room fades are switched off in tests. Scripted players prove that battles can be won, not that they are fun.
+
 ## Version 1.4 — static checks and a balance simulation only
 
 Story mode, four generated maps and the slot system were written without GameMaker. What *was* done:
@@ -62,11 +82,9 @@ Machine-readable reports: `build/metadata-check.json`, `build/verification/runti
 
 ## Repeat
 
-`python tools/validate_project.py`
+`./tools/verify.ps1`
 
-`./tools/build.ps1`
-
-`./tools/test.ps1`
+`./tools/balance.ps1`
 
 `python tools/inspect_exe_icon.py`
 

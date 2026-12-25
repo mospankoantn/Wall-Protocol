@@ -86,8 +86,10 @@ function wp_enemy_desc(_kind) {
 }
 function wp_enemy_hp(_kind,_wave_eff) {
     var _d=global.enemies[_kind];
-    // Endless survival keeps growing after the eighth wave.
-    return round((_d.hp+_wave_eff*_d.hp_wave)*global.rules.hpmult*(global.rules.endless&&_wave_eff>8?power(1.07,_wave_eff-8):1));
+    // growth: towers and income add up from wave to wave, so the enemies have to as well.
+    // Endless survival also grows by a steady percentage after the eighth wave.
+    var _more=1+global.rules.growth*max(0,_wave_eff-global.rules.offset-1);
+    return round((_d.hp+_wave_eff*_d.hp_wave)*global.rules.hpmult*_more*(global.rules.endless&&_wave_eff>8?power(1.045,_wave_eff-8):1));
 }
 // The wraith leaves this world for 1.3 of every 4.5 seconds.
 function wp_phased(_enemy) { return _enemy.enemy_kind==6&&(_enemy.phase_t mod 4.5)>3.2; }

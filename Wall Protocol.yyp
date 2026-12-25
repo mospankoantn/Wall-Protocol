@@ -85,6 +85,7 @@
     {"id":{"name":"scr_guide","path":"scripts/scr_guide/scr_guide.yy",},},
     {"id":{"name":"scr_layout","path":"scripts/scr_layout/scr_layout.yy",},},
     {"id":{"name":"scr_maps","path":"scripts/scr_maps/scr_maps.yy",},},
+    {"id":{"name":"scr_play","path":"scripts/scr_play/scr_play.yy",},},
     {"id":{"name":"scr_sandbox","path":"scripts/scr_sandbox/scr_sandbox.yy",},},
     {"id":{"name":"scr_save","path":"scripts/scr_save/scr_save.yy",},},
     {"id":{"name":"scr_slots","path":"scripts/scr_slots/scr_slots.yy",},},

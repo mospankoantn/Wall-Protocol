@@ -1,4 +1,7 @@
-"""Rough balance estimate for survival and the story chapters (no GameMaker needed).
+"""OUTDATED since 1.5: knows only the rules of 1.4 (three towers, four enemies, no paths, abilities or health growth).
+Use tools/balance.ps1, which plays the real game. Kept for the history of the 1.4 numbers.
+
+Rough balance estimate for survival and the story chapters (no GameMaker needed).
 
 A small Python port of the battle rules (enemy stats, tower/projectile maths, wave timing, income) driven by a simple
 scripted player: it builds on the pads that cover the most road, then upgrades every tower once per wave.
