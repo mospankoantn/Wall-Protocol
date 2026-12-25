@@ -110,7 +110,7 @@ function wp_shake(_amount) { if(global.effects)global.shake=max(global.shake,_am
 // A translucent copy of a fallen enemy that rises and dissolves.
 function wp_ghost(_enemy) {
     if(!global.effects)return;
-    wp_spawn(o_effect,_enemy.x,_enemy.y,{fx_kind:4,tint:c_white,radius:0,ghost_sprite:_enemy.sprite_index,ghost_frame:floor(_enemy.walk_time)mod 2,ghost_face:_enemy.face});
+    wp_spawn(o_effect,_enemy.x,_enemy.y,{fx_kind:4,tint:c_white,radius:0,ghost_sprite:_enemy.sprite_index,ghost_frame:floor(_enemy.walk_time)mod 8,ghost_face:_enemy.face});
 }
 // Short floating text (aether gained, core damage). Purely cosmetic, so it follows the effects option.
 function wp_popup(_x,_y,_text,_color) {

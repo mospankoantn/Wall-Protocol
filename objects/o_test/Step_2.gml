@@ -11,6 +11,8 @@ switch(phase) {
             case "sandbox":phase=18;ticks=0;exit;
             case "story":
                 wp_build(wp_pad_by_key("pad_01"),0);wp_start_wave();phase=40;ticks=0;exit;
+            case "screens_uk":case "screens_en":
+                global.lang=global.test_suite=="screens_uk"?"uk":"en";screens=wp_test_screens();screen_i=-1;phase=50;ticks=100000;exit;
             default:check(false,"known test suite: "+global.test_suite);exit;
         }
         check(instance_number(o_build_pad)==12,"12 authored build pads");
@@ -230,6 +232,15 @@ switch(phase) {
         if(ticks<4)break;
         check(room==r_game&&global.page=="pause"&&campaign_state==json_stringify(wp_snapshot()),"expedition resumes unchanged after test room");
         finish();break;
+    case 50:
+        // Tour of every screen: prepare, wait, take the picture (the file of a repeated name keeps the last picture).
+        if(screen_i>=0&&ticks<(variable_struct_exists(screens[screen_i],"wait")?screens[screen_i].wait:12))break;
+        if(screen_i>=0&&!shot){shot=true;global.notice_time=0;capture_name="wp_test_"+screens[screen_i].name+".png";break;}
+        if(capture_name!="")break;
+        if(screen_i>=0)check(true,"screen "+screens[screen_i].name);
+        screen_i++;shot=false;ticks=0;
+        if(screen_i>=array_length(screens)){finish();break;}
+        screens[screen_i].go();break;
     case 40:
         if(ticks<120)break;
         wp_page("pause");saved=wp_snapshot();wp_save(true);

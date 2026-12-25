@@ -6,7 +6,8 @@ if(global.effects) {
     draw_sprite_tiled_ext(spr_mist,0,global.ui_time*12,global.ui_time*2,2.2,2.2,make_color_rgb(140,185,190),.13);
     wp_glow(1088,178,140,global.col.teal,.16+.07*sin(global.ui_time*1.6));
 }
-draw_set_alpha(.25);draw_set_color(global.col.bg);draw_rectangle(0,0,510,WP_H,false);draw_set_alpha(1);
+// Dark side for the text, fading out without a visible edge.
+for(var _g=0;_g<2;++_g){draw_primitive_begin(pr_trianglestrip);draw_vertex_color(0,0,global.col.bg,.55);draw_vertex_color(0,WP_H,global.col.bg,.55);draw_vertex_color(420+_g*240,0,global.col.bg,0);draw_vertex_color(420+_g*240,WP_H,global.col.bg,0);draw_primitive_end();}
 wp_text(80,62,WP_STUDIO+"  /  "+wp_tr("A TOWER DEFENSE TALE","ІСТОРІЯ ПРО ОСТАННЮ ВАРТУ"),fnt_ui,global.col.gold);
 wp_glow(250,200,230,global.col.gold,.05+.025*sin(global.ui_time*1.2));
 wp_text(76,122,"WALL",fnt_title,global.col.text);

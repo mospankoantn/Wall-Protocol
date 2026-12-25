@@ -30,7 +30,7 @@ wp_panel(1060,0,306,768,.99);
 wp_text(1084,26,wp_tr("DEFENSE COMMAND","ОБОРОНА РУБЕЖУ"),fnt_ui,global.col.gold);
 shown_gold=lerp(shown_gold,_g.gold,.18);if(abs(shown_gold-_g.gold)<.6)shown_gold=_g.gold;
 wp_glow(1103,83,32,global.col.gold,.26+.1*sin(global.ui_time*2));
-draw_sprite_ext(spr_aether,0,1103,83,.57,.57,0,c_white,1);
+wp_spr(spr_aether,0,1103,83,.57,.57,0,c_white,1);
 wp_text(1140,55,string(round(shown_gold)),fnt_heading,shown_gold<_g.gold?global.col.gold:(shown_gold>_g.gold?global.col.red:global.col.text));
 wp_text(1141,99,wp_tr("aether available","доступного ефіру"),fnt_ui,global.col.muted);
 wp_rule(1084,142,258);
@@ -43,9 +43,9 @@ var _slot=0;
 for(var _k=0;_k<4;++_k) {
     if(_counts[_k]<=0)continue;
     var _sx=1084+_slot*64;
-    draw_sprite_ext(global.enemy_sprites[_k],0,_sx+14,332,.48,.48,0,c_white,1);
+    wp_spr(global.enemy_sprites[_k],0,_sx+14,332,.48,.48,0,c_white,1);
     wp_text(_sx+32,320,string(_counts[_k]),fnt_ui,global.col.text);
-    if(point_in_rectangle(mouse_x,mouse_y,_sx,314,_sx+62,350))wp_text(1084,352,_names[_k],fnt_ui,global.col.muted);
+    if(point_in_rectangle(global.mx,global.my,_sx,314,_sx+62,350))wp_text(1084,352,_names[_k],fnt_ui,global.col.muted);
     _slot++;
 }
 var _tower=wp_selected_tower(),_pad=_g.selected_pad;
@@ -88,7 +88,7 @@ wp_text(1084,719,room==r_test?wp_tr("Test: saves disabled","Тест: запис
 if(instance_exists(o_core)) {
     var _core_label=wp_tr("THE CORE","ЯДРО");
     draw_set_font(fnt_ui);
-    var _cw=string_width(_core_label)+20;
+    var _cw=wp_text_width(_core_label)+20;
     draw_set_color(global.col.bg);draw_set_alpha(.72);
     draw_roundrect(o_core.x-_cw/2,o_core.y+48,o_core.x+_cw/2,o_core.y+75,false);
     draw_set_alpha(1);

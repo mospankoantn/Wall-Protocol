@@ -11,7 +11,7 @@ switch(fx_kind) {
         if(ghost_sprite!=-1) {
             _s=1+_p*.2;_a=(1-_p)*.8;
             wp_glow(x,y-26-_p*36,30+_p*24,global.col.teal,(1-_p)*.4);
-            draw_sprite_ext(ghost_sprite,ghost_frame,x,y-15-_p*36,ghost_face*_s,_s,0,make_color_rgb(170,235,235),_a);
+            wp_spr(ghost_sprite,ghost_frame,x,y-15-_p*36,ghost_face*_s,_s,0,make_color_rgb(170,235,235),_a);
         }
         break;
     case 1:

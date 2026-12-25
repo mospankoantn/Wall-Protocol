@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_brazier",
   "bboxMode": 0,
-  "bbox_bottom": 71,
+  "bbox_bottom": 143,
   "bbox_left": 0,
-  "bbox_right": 71,
+  "bbox_right": 143,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -14,24 +14,24 @@
   "frames": [
     {
       "$GMSpriteFrame": "v1",
-      "%Name": "75714a16-420e-43b8-8300-a2d662320cb8",
-      "name": "75714a16-420e-43b8-8300-a2d662320cb8",
+      "%Name": "f5b9ff07-887b-5523-9636-6f9a77c6a5f5",
+      "name": "f5b9ff07-887b-5523-9636-6f9a77c6a5f5",
       "resourceType": "GMSpriteFrame",
       "resourceVersion": "2.0"
     }
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 72,
+  "height": 144,
   "HTile": false,
   "layers": [
     {
       "$GMImageLayer": "",
-      "%Name": "6b1d3512-041b-4c3b-ae7c-a7c03a856c09",
+      "%Name": "752bdb32-1af1-551d-bf42-c5f369254310",
       "blendMode": 0,
       "displayName": "default",
       "isLocked": false,
-      "name": "6b1d3512-041b-4c3b-ae7c-a7c03a856c09",
+      "name": "752bdb32-1af1-551d-bf42-c5f369254310",
       "opacity": 100.0,
       "resourceType": "GMImageLayer",
       "resourceVersion": "2.0",
@@ -66,7 +66,7 @@
     },
     "eventStubScript": null,
     "eventToFunction": {},
-    "length": 1,
+    "length": 1.0,
     "lockOrigin": false,
     "moments": {
       "$KeyframeStore<MomentsEventKeyframe>": "",
@@ -100,7 +100,7 @@
                 "0": {
                   "$SpriteFrameKeyframe": "",
                   "Id": {
-                    "name": "75714a16-420e-43b8-8300-a2d662320cb8",
+                    "name": "f5b9ff07-887b-5523-9636-6f9a77c6a5f5",
                     "path": "sprites/spr_brazier/spr_brazier.yy"
                   },
                   "resourceType": "SpriteFrameKeyframe",
@@ -108,7 +108,7 @@
                 }
               },
               "Disabled": false,
-              "id": "49768eac-ef64-443d-b576-5fc5db73c950",
+              "id": "ba33cf4a-7b66-5d51-9bc7-b19f57e76089",
               "IsCreationKey": false,
               "Key": 0.0,
               "Length": 1.0,
@@ -132,8 +132,8 @@
     ],
     "visibleRange": null,
     "volume": 1.0,
-    "xorigin": 36,
-    "yorigin": 36
+    "xorigin": 72,
+    "yorigin": 72
   },
   "swatchColours": null,
   "swfPrecision": 0.5,
@@ -143,5 +143,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 72
+  "width": 144
 }

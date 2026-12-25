@@ -2,9 +2,9 @@
   "$GMSprite": "v2",
   "%Name": "spr_frost",
   "bboxMode": 0,
-  "bbox_bottom": 95,
+  "bbox_bottom": 191,
   "bbox_left": 0,
-  "bbox_right": 95,
+  "bbox_right": 191,
   "bbox_top": 0,
   "collisionKind": 1,
   "collisionTolerance": 0,
@@ -14,24 +14,52 @@
   "frames": [
     {
       "$GMSpriteFrame": "v1",
-      "%Name": "97ed865f-f28b-4bf3-abc0-2496b7153d31",
-      "name": "97ed865f-f28b-4bf3-abc0-2496b7153d31",
+      "%Name": "a4c26605-acc4-5d99-8f74-da9ea78fee65",
+      "name": "a4c26605-acc4-5d99-8f74-da9ea78fee65",
+      "resourceType": "GMSpriteFrame",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMSpriteFrame": "v1",
+      "%Name": "76744b8a-e83e-5b17-b759-007723dfd877",
+      "name": "76744b8a-e83e-5b17-b759-007723dfd877",
+      "resourceType": "GMSpriteFrame",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMSpriteFrame": "v1",
+      "%Name": "db43de8e-da85-5b71-81dc-39f480e19e89",
+      "name": "db43de8e-da85-5b71-81dc-39f480e19e89",
+      "resourceType": "GMSpriteFrame",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMSpriteFrame": "v1",
+      "%Name": "62162191-b4da-5edd-9b63-d2670491d5a2",
+      "name": "62162191-b4da-5edd-9b63-d2670491d5a2",
+      "resourceType": "GMSpriteFrame",
+      "resourceVersion": "2.0"
+    },
+    {
+      "$GMSpriteFrame": "v1",
+      "%Name": "c724a99c-32bf-5256-b21e-90e2b2216e72",
+      "name": "c724a99c-32bf-5256-b21e-90e2b2216e72",
       "resourceType": "GMSpriteFrame",
       "resourceVersion": "2.0"
     }
   ],
   "gridX": 0,
   "gridY": 0,
-  "height": 96,
+  "height": 192,
   "HTile": false,
   "layers": [
     {
       "$GMImageLayer": "",
-      "%Name": "8bea627f-40d3-4feb-b5b4-44ae3ad7604c",
+      "%Name": "bd86d082-20d3-5a2f-b42f-7bb5467358c2",
       "blendMode": 0,
       "displayName": "default",
       "isLocked": false,
-      "name": "8bea627f-40d3-4feb-b5b4-44ae3ad7604c",
+      "name": "bd86d082-20d3-5a2f-b42f-7bb5467358c2",
       "opacity": 100.0,
       "resourceType": "GMImageLayer",
       "resourceVersion": "2.0",
@@ -66,7 +94,7 @@
     },
     "eventStubScript": null,
     "eventToFunction": {},
-    "length": 1,
+    "length": 5.0,
     "lockOrigin": false,
     "moments": {
       "$KeyframeStore<MomentsEventKeyframe>": "",
@@ -100,7 +128,7 @@
                 "0": {
                   "$SpriteFrameKeyframe": "",
                   "Id": {
-                    "name": "97ed865f-f28b-4bf3-abc0-2496b7153d31",
+                    "name": "a4c26605-acc4-5d99-8f74-da9ea78fee65",
                     "path": "sprites/spr_frost/spr_frost.yy"
                   },
                   "resourceType": "SpriteFrameKeyframe",
@@ -108,9 +136,97 @@
                 }
               },
               "Disabled": false,
-              "id": "d243ed0a-17a2-4643-bef2-6ddfc233693e",
+              "id": "8b0a9f40-1e97-5879-ab0b-0a13df34c7dc",
               "IsCreationKey": false,
               "Key": 0.0,
+              "Length": 1.0,
+              "resourceType": "Keyframe<SpriteFrameKeyframe>",
+              "resourceVersion": "2.0",
+              "Stretch": false
+            },
+            {
+              "$Keyframe<SpriteFrameKeyframe>": "",
+              "Channels": {
+                "0": {
+                  "$SpriteFrameKeyframe": "",
+                  "Id": {
+                    "name": "76744b8a-e83e-5b17-b759-007723dfd877",
+                    "path": "sprites/spr_frost/spr_frost.yy"
+                  },
+                  "resourceType": "SpriteFrameKeyframe",
+                  "resourceVersion": "2.0"
+                }
+              },
+              "Disabled": false,
+              "id": "32a5095d-c164-546e-b319-09f7851eb8b5",
+              "IsCreationKey": false,
+              "Key": 1.0,
+              "Length": 1.0,
+              "resourceType": "Keyframe<SpriteFrameKeyframe>",
+              "resourceVersion": "2.0",
+              "Stretch": false
+            },
+            {
+              "$Keyframe<SpriteFrameKeyframe>": "",
+              "Channels": {
+                "0": {
+                  "$SpriteFrameKeyframe": "",
+                  "Id": {
+                    "name": "db43de8e-da85-5b71-81dc-39f480e19e89",
+                    "path": "sprites/spr_frost/spr_frost.yy"
+                  },
+                  "resourceType": "SpriteFrameKeyframe",
+                  "resourceVersion": "2.0"
+                }
+              },
+              "Disabled": false,
+              "id": "98c236c3-506b-5e3b-94c0-387b6eaeb75c",
+              "IsCreationKey": false,
+              "Key": 2.0,
+              "Length": 1.0,
+              "resourceType": "Keyframe<SpriteFrameKeyframe>",
+              "resourceVersion": "2.0",
+              "Stretch": false
+            },
+            {
+              "$Keyframe<SpriteFrameKeyframe>": "",
+              "Channels": {
+                "0": {
+                  "$SpriteFrameKeyframe": "",
+                  "Id": {
+                    "name": "62162191-b4da-5edd-9b63-d2670491d5a2",
+                    "path": "sprites/spr_frost/spr_frost.yy"
+                  },
+                  "resourceType": "SpriteFrameKeyframe",
+                  "resourceVersion": "2.0"
+                }
+              },
+              "Disabled": false,
+              "id": "65037fc9-4466-56b4-ad31-786beaabeb01",
+              "IsCreationKey": false,
+              "Key": 3.0,
+              "Length": 1.0,
+              "resourceType": "Keyframe<SpriteFrameKeyframe>",
+              "resourceVersion": "2.0",
+              "Stretch": false
+            },
+            {
+              "$Keyframe<SpriteFrameKeyframe>": "",
+              "Channels": {
+                "0": {
+                  "$SpriteFrameKeyframe": "",
+                  "Id": {
+                    "name": "c724a99c-32bf-5256-b21e-90e2b2216e72",
+                    "path": "sprites/spr_frost/spr_frost.yy"
+                  },
+                  "resourceType": "SpriteFrameKeyframe",
+                  "resourceVersion": "2.0"
+                }
+              },
+              "Disabled": false,
+              "id": "b8e571b9-12b0-519a-8be7-f849190b800b",
+              "IsCreationKey": false,
+              "Key": 4.0,
               "Length": 1.0,
               "resourceType": "Keyframe<SpriteFrameKeyframe>",
               "resourceVersion": "2.0",
@@ -132,8 +248,8 @@
     ],
     "visibleRange": null,
     "volume": 1.0,
-    "xorigin": 48,
-    "yorigin": 48
+    "xorigin": 96,
+    "yorigin": 96
   },
   "swatchColours": null,
   "swfPrecision": 0.5,
@@ -143,5 +259,5 @@
   },
   "type": 0,
   "VTile": false,
-  "width": 96
+  "width": 192
 }

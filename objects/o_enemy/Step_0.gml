@@ -1,5 +1,5 @@
 if(!wp_active())exit;
-var _dt=wp_dt(),_old_x=x;walk_time+=_dt*5;spawn_t+=_dt;hit_flash=max(0,hit_flash-_dt);
+var _dt=wp_dt(),_old_x=x;walk_time+=_dt*move_speed*slow_factor*.24;spawn_t+=_dt;hit_flash=max(0,hit_flash-_dt);
 slow_t=max(0,slow_t-_dt);if(slow_t==0)slow_factor=1;
 var _move=move_speed*slow_factor*_dt,_route=o_game.route;
 while(_move>0&&path_i<array_length(_route)-1) {

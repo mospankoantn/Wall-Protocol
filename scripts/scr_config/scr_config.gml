@@ -1,6 +1,8 @@
 #macro WP_W 1366
 #macro WP_H 768
 #macro WP_FIELD 1060
+#macro WP_TXT .5
+#macro WP_ART .5
 #macro WP_STUDIO "Eclipse Wire"
 #macro WP_SAVE_VERSION 3
 #macro WP_VERSION "1.4"
@@ -27,6 +29,10 @@ function wp_init() {
     global.fade_a = global.test_mode ? 0 : 1;
     global.fade_dir = global.test_mode ? 0 : -1;
     global.fade_room = noone;
+    global.mx = -1000;
+    global.my = -1000;
+    // Developer tools (test room, unlock key) exist when the game is run from the IDE and in automated tests.
+    global.dev = global.test_mode || GM_build_type == "run";
     global.lang = "en";
     global.language_chosen = false;
     global.music_volume = 0.45;

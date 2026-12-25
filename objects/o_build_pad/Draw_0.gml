@@ -1,6 +1,6 @@
-draw_sprite(spr_pad,0,x,y);
+wp_spr(spr_pad,0,x,y);
 if(!instance_exists(o_game))exit;
-var _selected=o_game.selected_pad==id,_hover=global.page=="game"&&point_distance(mouse_x,mouse_y,x,y)<37;
+var _selected=o_game.selected_pad==id,_hover=global.page=="game"&&point_distance(global.mx,global.my,x,y)<37;
 if(_selected||_hover)wp_rune_ground(x,y+2,_selected?48:42,global.ui_time*(_selected?24:9),_selected?global.col.gold:global.col.teal,_selected?.75:.4);
 if(!instance_exists(tower))wp_text(x,y-12,"+",fnt_heading,_selected?global.col.gold:global.col.muted,fa_center);
 if(_selected) {

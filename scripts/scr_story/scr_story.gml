@@ -56,8 +56,8 @@ function wp_line(_who,_text) { return {who:_who,text:_text}; }
 function wp_story_lines(_kind,_c) {
     if(_kind=="brief") switch(_c) {
         case 0: return [
-            wp_line(0,wp_tr("Five wards once ringed the Valley of Dawn, bound together by the Wire — a thread of aether no army could cross. Four have gone dark. The fifth still burns.","П'ять оберегів колись оточували Долину Світанку, зв'язані Дротом — ниткою ефіру, яку не міг перетнути жоден військовий похід. Чотири згасли. П'ятий ще горить.")),
-            wp_line(1,wp_tr("Warden, can you hear me? I am Orest, keeper of this crystal. I have counted the dead on the road. There are more than all four fallen wards ever saw.","Вартовий, ти мене чуєш? Я — Орест, хранитель цього кристала. Я полічив мертвих на дорозі. Їх більше, ніж бачили разом усі чотири оберіги, що впали.")),
+            wp_line(0,wp_tr("Five wards once ringed the Valley of Dawn, bound together by the Wire — a thread of aether no army could cross. Four have gone dark. The fifth still burns.","П'ять оберегів колись оточували Долину Світанку, зв'язані Дротом — ниткою ефіру, яку не могло перетнути жодне військо. Чотири згасли. П'ятий ще горить.")),
+            wp_line(1,wp_tr("Warden, can you hear me? I am Orest, keeper of this crystal. I have counted the dead on the road. There are more than all four fallen wards ever saw.","Вартовий, ти мене чуєш? Я — Орест, хранитель цього кристала. Я полічив мертвих на дорозі. Їх більше, ніж бачили разом усі чотири загиблі обереги.")),
             wp_line(1,wp_tr("They do not hunt the living. They march for the core. Hold the road, and do not let them touch the light.","Вони не полюють на живих. Вони йдуть по ядро. Тримай дорогу й не дозволяй їм торкнутися світла.")),
             wp_line(3,wp_tr("Then they will have to come through me.","Тоді їм доведеться пройти крізь мене."))];
         case 1: return [
@@ -67,7 +67,7 @@ function wp_story_lines(_kind,_c) {
             wp_line(1,wp_tr("From the east. Something very old walks behind them.","Зі сходу. За ними йде щось дуже давнє."))];
         case 2: return [
             wp_line(0,wp_tr("North of the marsh the Wire climbs into the frozen pass. Beyond it lie the ruins of the first ward — the first to fall, and the last place anyone ever returned from.","На північ від болота Дріт підіймається в крижаний перевал. За ним лежать руїни першого оберегу — першого, що впав, і місця, звідки ніхто не повертався.")),
-            wp_line(2,wp_tr("Turn back. I hear every step you take in the snow.","Поверни назад. Я чую кожен твій крок на снігу.")),
+            wp_line(2,wp_tr("Turn back. I hear every step you take in the snow.","Повертай назад. Я чую кожен твій крок на снігу.")),
             wp_line(1,wp_tr("She is closer than I feared. The cold does not slow the dead. Expect runners first.","Вона ближче, ніж я боявся. Холод не сповільнює мертвих. Чекай бігунів першими."))];
         case 3: return [
             wp_line(0,wp_tr("The first ward fell without a siege. Its garrison simply rose. What is left is a city of ash and a crystal gone dark.","Перший оберіг упав без облоги. Його гарнізон просто підвівся. Лишилося місто з попелу й згаслий кристал.")),
@@ -77,12 +77,12 @@ function wp_story_lines(_kind,_c) {
         case 4: return [
             wp_line(0,wp_tr("At the source of the Wire stands a throne of dead stone, beneath a sky that has not seen the sun in a thousand years. Everything that ever fell has gathered here.","У витоку Дроту стоїть трон із мертвого каменю під небом, що не бачило сонця тисячу років. Усе, що колись упало, зібралося тут.")),
             wp_line(1,wp_tr("This is where the Wall Protocol began. Whatever you decide here, the Wire will obey. Survive first, warden. Then choose.","Тут почався Протокол Стіни. Яким би не було твоє рішення, Дріт підкориться. Спершу вистій, вартовий. Потім обирай.")),
-            wp_line(2,wp_tr("I will not stop you from choosing. I only ask that you hear them first.","Я не завадю тобі обирати. Прошу лише спершу вислухати їх."))];
+            wp_line(2,wp_tr("I will not stop you from choosing. I only ask that you hear them first.","Я не заважатиму тобі обирати. Прошу лише спершу вислухати їх."))];
     }
     if(_kind=="epi") switch(_c) {
         case 0: return [
             wp_line(1,wp_tr("They are not routed. They are... withdrawing. As if someone called them back.","Вони не розбиті. Вони... відступають. Ніби хтось їх покликав.")),
-            wp_line(2,wp_tr("Well held, warden. The light still burns. Enjoy it — it will not be for long.","Добре тримаєшся, вартовий. Світло ще горить. Милуйся ним — недовго лишилося.")),
+            wp_line(2,wp_tr("Well held, warden. The light still burns. Enjoy it — it will not be for long.","Добре тримаєшся, вартовий. Світло ще горить. Насолоджуйся ним - це ненадовго.")),
             wp_line(1,wp_tr("That voice... I knew it once. The Wire is cut at Mirewood Ford. If it is not mended, this ward will stand alone until it falls.","Цей голос... Я колись його знав. Дріт перерізано біля Туманного Броду. Якщо його не полагодити, цей оберіг стоятиме сам, поки не впаде."))];
         case 1: return [
             wp_line(0,wp_tr("The relay-stone woke with a hum the marsh had not heard in a hundred years. Among the roots lay a warden's journal.","Камінь-ретранслятор прокинувся гулом, якого болото не чуло сто років. Серед коренів лежав щоденник вартового.")),
@@ -90,7 +90,7 @@ function wp_story_lines(_kind,_c) {
             wp_line(1,wp_tr("...Strange. I do not remember that line. Keep the journal, warden. Something in it troubles me.","...Дивно. Я не пам'ятаю цього рядка. Збережи щоденник, вартовий. Щось у ньому мене непокоїть."))];
         case 2: return [
             wp_line(2,wp_tr("Tell me, warden, did he ever say what your crystal is made of?","Скажи, вартовий, він колись казав, з чого зроблено твій кристал?")),
-            wp_line(1,wp_tr("...She is right. I did not want to tell you. The crystals are not wells of earth-light. They are the first wardens — their souls, bound to the Wall to keep it burning. I am one of them.","...Вона має рацію. Я не хотів тобі казати. Кристали — не джерела земного світла. Це перші вартові — їхні душі, прив'язані до Стіни, щоб вона не гасла. Я — один із них.")),
+            wp_line(1,wp_tr("...She is right. I did not want to tell you. The crystals are not wells of earth-light. They are the first wardens — their souls, bound to the Wall to keep it burning. I am one of them.","...Вона має рацію. Я не хотів тобі казати. Кристали — не джерела земного світла. Це перші вартові — їхні душі, прив'язані до Стіни, щоб вона не згасла. Я - один із них.")),
             wp_line(3,wp_tr("How long?","Як довго?")),
             wp_line(1,wp_tr("Longer than anyone should be asked to stand a watch.","Довше, ніж будь-кого слід просити стояти на варті."))];
         case 3: return [
@@ -225,7 +225,7 @@ function wp_wrap_text(_text,_width) {
         var _word=_p>0?string_copy(_rest,1,_p-1):_rest;
         _rest=_p>0?string_delete(_rest,1,_p):"";
         var _try=_line==""?_word:_line+" "+_word;
-        if(string_width(_try)>_width&&_line!=""){_out+=_line+"\n";_line=_word;}
+        if(string_width(_try)*WP_TXT>_width&&_line!=""){_out+=_line+"\n";_line=_word;}
         else _line=_try;
     }
     return _out+_line;

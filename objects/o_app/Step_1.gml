@@ -1,5 +1,6 @@
 var _dt=min(delta_time/1000000,.05);
 global.ui_time+=_dt;
+wp_view_update();
 global.notice_time=max(0,global.notice_time-_dt);
 global.input_lock=max(0,global.input_lock-1);
 wp_music_update(_dt);
@@ -36,7 +37,7 @@ if(keyboard_check_pressed(vk_escape)) {
 // Story cutscenes read their own input (click / Space / Enter to advance, Esc to skip).
 if(global.page=="story"&&!is_undefined(global.cutscene))wp_cutscene_step(_dt);
 // Developer shortcut on the chapter screen: F8 unlocks every chapter.
-if(global.page=="chapters"&&keyboard_check_pressed(vk_f8))wp_story_unlock_all();
+if(global.dev&&global.page=="chapters"&&keyboard_check_pressed(vk_f8))wp_story_unlock_all();
 if(keyboard_check_pressed(vk_tab)||keyboard_check_pressed(vk_down)||keyboard_check_pressed(vk_up)) {
     var _buttons=[];
     with(o_button)if(page==global.page&&wp_button_enabled(action))array_push(_buttons,id);

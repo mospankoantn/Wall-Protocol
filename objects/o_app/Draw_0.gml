@@ -3,9 +3,9 @@ if(global.notice_time>0) {
     // Toast slides up and fades in, then fades out during its last third of a second.
     var _t=global.notice_time,_in=clamp((3-_t)/.2,0,1),_a=min(_in,clamp(_t/.35,0,1));
     draw_set_font(fnt_ui);
-    var _width=min(1180,string_width(global.notice)+64),_ny=706+(1-_in)*14;
-    wp_panel((WP_W-_width)/2,_ny,_width,44,.98*_a);
-    wp_text_a(WP_W/2,_ny+10,global.notice,fnt_ui,global.col.gold,fa_center,_a);
+    var _width=min(1180,wp_text_width(global.notice)+64),_top=global.page=="game",_cx=_top?WP_FIELD/2:WP_W/2,_ny=_top?88-(1-_in)*14:706+(1-_in)*14;
+    wp_panel(_cx-_width/2,_ny,_width,44,.98*_a);
+    wp_text_a(_cx,_ny+10,global.notice,fnt_ui,global.col.gold,fa_center,_a);
 }
 if(global.save_flash>0&&(global.page=="game"||global.page=="pause")) {
     // Small "saved" mark in the top-right corner after every successful save.

@@ -1,32 +1,9 @@
 draw_clear(global.col.bg);
+wp_board_paint();
 // Screen shake: everything below the HUD is drawn through a shifted world matrix (reset at the top of o_hud).
 if(global.shake>0)matrix_set(matrix_world,matrix_build(random_range(-1,1)*global.shake*14,random_range(-1,1)*global.shake*14,0,0,0,0,1,1,1));
-draw_set_color(make_color_rgb(27,43,43));draw_rectangle(0,0,WP_FIELD,WP_H,false);
-var _th=global.theme;   // per-map look (ground, road, fog, weather); map 0 equals the 1.3 look
-draw_sprite_tiled_ext(_th.ground,0,0,0,1,1,_th.blend,1);
-if(instance_exists(o_game)&&o_game.ready) {
-    var _route=o_game.route;
-    for(var _pass=0;_pass<3;++_pass) {
-        var _width=[78,65,51][_pass];
-        draw_set_color(_th.road[_pass]);
-        for(var _i=0;_i<array_length(_route)-1;++_i) {
-            draw_line_width(_route[_i][0],_route[_i][1],_route[_i+1][0],_route[_i+1][1],_width);
-            draw_circle(_route[_i][0],_route[_i][1],_width/2,false);
-        }
-        var _last=_route[array_length(_route)-1];draw_circle(_last[0],_last[1],_width/2,false);
-    }
-    for(var _s=0;_s<array_length(_route)-1;++_s) {
-        var _a=_route[_s],_b=_route[_s+1],_len=point_distance(_a[0],_a[1],_b[0],_b[1]),_dir=point_direction(_a[0],_a[1],_b[0],_b[1]);
-        for(var _d=9;_d<_len;_d+=24) {
-            var _px=_a[0]+lengthdir_x(_d,_dir),_py=_a[1]+lengthdir_y(_d,_dir);
-            draw_set_color(_th.stone[0]);draw_line(_px+lengthdir_x(23,_dir+90),_py+lengthdir_y(23,_dir+90),_px+lengthdir_x(23,_dir-90),_py+lengthdir_y(23,_dir-90));
-            draw_line(_px,_py,_px+lengthdir_x(24,_dir),_py+lengthdir_y(24,_dir));
-            draw_set_color(_th.stone[1]);
-            draw_line(_px+lengthdir_x(21,_dir+90)+2,_py+lengthdir_y(21,_dir+90)+2,_px+lengthdir_x(2,_dir-90)+2,_py+lengthdir_y(2,_dir-90)+2);
-            draw_set_color(merge_color(_th.stone[1],c_white,.08));draw_circle(_px+3,_py+3,1.3,false);
-        }
-    }
-}
+var _th=global.theme;   // per-map look (ground, road, fog, weather)
+draw_surface_ext(field,0,0,1/field_scale,1/field_scale,0,c_white,1);
 if(global.effects) {
     // Two slow fog layers drifting in opposite directions, then floating motes of light.
     draw_sprite_tiled_ext(spr_mist,0,global.ui_time*9,global.ui_time*3,1.8,1.8,_th.fog[0],_th.fog_a[0]);

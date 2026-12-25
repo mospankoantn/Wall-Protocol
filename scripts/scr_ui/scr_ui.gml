@@ -1,15 +1,31 @@
+// Font atlases are twice as large as the text on screen (tools/build_fonts.py): always draw through these helpers.
+function wp_draw_text(_x,_y,_text,_scale=1) { draw_text_transformed(_x,_y,_text,WP_TXT*_scale,WP_TXT*_scale,0); }
+function wp_text_width(_text,_font=fnt_ui) { draw_set_font(_font);return string_width(_text)*WP_TXT; }
+function wp_text_height(_text,_font=fnt_ui) { draw_set_font(_font);return string_height(_text)*WP_TXT; }
 function wp_text(_x,_y,_text,_font=fnt_ui,_color=undefined,_align=fa_left) {
     draw_set_font(_font);draw_set_color(is_undefined(_color)?global.col.text:_color);
     draw_set_halign(_align);draw_set_valign(fa_top);draw_set_alpha(1);
-    draw_text(_x,_y,_text);
+    wp_draw_text(_x,_y,_text);
+    draw_set_halign(fa_left);
+}
+// Text squeezed to _width when a translation is longer than its place.
+function wp_text_fit(_x,_y,_text,_width,_font=fnt_ui,_color=undefined,_align=fa_left) {
+    var _s=min(1,_width/max(1,wp_text_width(_text,_font)));
+    draw_set_color(is_undefined(_color)?global.col.text:_color);
+    draw_set_halign(_align);draw_set_valign(fa_top);
+    wp_draw_text(_x,_y+(1-_s)*wp_text_height("A",_font)*.5,_text,_s);
     draw_set_halign(fa_left);
 }
 // Same as wp_text, but with transparency and a soft shadow (wp_text always resets alpha to 1).
 function wp_text_a(_x,_y,_text,_font=fnt_ui,_color=undefined,_align=fa_left,_alpha=1) {
     draw_set_font(_font);draw_set_halign(_align);draw_set_valign(fa_top);
-    draw_set_color(c_black);draw_set_alpha(_alpha*.7);draw_text(_x+1,_y+2,_text);
-    draw_set_color(is_undefined(_color)?global.col.text:_color);draw_set_alpha(_alpha);draw_text(_x,_y,_text);
+    draw_set_color(c_black);draw_set_alpha(_alpha*.7);wp_draw_text(_x+1,_y+2,_text);
+    draw_set_color(is_undefined(_color)?global.col.text:_color);draw_set_alpha(_alpha);wp_draw_text(_x,_y,_text);
     draw_set_alpha(1);draw_set_halign(fa_left);
+}
+// Sprites cut from the atlas (tools/build_unit_art.py) are twice as large as on screen; scale 1 here means normal size.
+function wp_spr(_sprite,_frame,_x,_y,_xs=1,_ys=1,_rot=0,_color=c_white,_alpha=1) {
+    draw_sprite_ext(_sprite,_frame,_x,_y,_xs*WP_ART,_ys*WP_ART,_rot,_color,_alpha);
 }
 function wp_clock(_seconds) {
     var _s=floor(max(0,_seconds));
@@ -35,7 +51,7 @@ function wp_stars(_x,_y,_count,_radius) {
 function wp_wrap(_x,_y,_text,_width,_color=undefined) {
     draw_set_font(fnt_ui);draw_set_color(is_undefined(_color)?global.col.muted:_color);
     draw_set_halign(fa_left);draw_set_valign(fa_top);draw_set_alpha(1);
-    draw_text_ext(_x,_y,_text,27,_width);
+    draw_text_ext_transformed(_x,_y,_text,27/WP_TXT,_width/WP_TXT,WP_TXT,WP_TXT,0);
 }
 function wp_panel(_x,_y,_w,_h,_alpha=1) {
     // Vertical gradient, hairline border, inner highlight and gold corner brackets on larger panels.
@@ -173,6 +189,7 @@ function wp_button_label(_action) {
 function wp_button_enabled(_action) {
     if(room==r_test&&(_action=="save"||_action=="load"||_action=="guide"))return false;
     if(_action=="lab_cycle")return !o_wave.active;
+    if(!wp_button_visible(_action))return false;
     switch(_action) {
         case "continue":case "load":case "loadgame":return wp_any_save();
         case "story_play":return global.story_sel<global.story.unlocked;
@@ -253,8 +270,24 @@ function wp_action(_action) {
 // Buttons that exist on a page but only apply in some situations are not drawn (and cannot be clicked) otherwise.
 function wp_button_visible(_action) {
     switch(_action) {
+        case "sandbox":return global.dev;
         case "target":return instance_exists(wp_selected_tower());
         case "story_next":return instance_exists(o_game)&&global.mode==1&&o_game.result==1;
     }
     return true;
+}
+
+// Renders at the resolution of the window (1x to 3x of the 1366x768 layout) and reads the mouse in room coordinates.
+function wp_view_update() {
+    var _ww=window_get_width(),_wh=window_get_height();
+    if(_ww>0&&_wh>0) {
+        var _s=clamp(min(_ww/WP_W,_wh/WP_H),1,3),_sw=round(WP_W*_s),_sh=round(WP_H*_s);
+        if(surface_exists(application_surface)&&(surface_get_width(application_surface)!=_sw||surface_get_height(application_surface)!=_sh))surface_resize(application_surface,_sw,_sh);
+    }
+    if(global.test_mode)return;   // tests move the pointer themselves
+    var _p=application_get_position();
+    if(_p[2]>_p[0]&&_p[3]>_p[1]) {
+        global.mx=(window_mouse_get_x()-_p[0])/(_p[2]-_p[0])*WP_W;
+        global.my=(window_mouse_get_y()-_p[1])/(_p[3]-_p[1])*WP_H;
+    }
 }
