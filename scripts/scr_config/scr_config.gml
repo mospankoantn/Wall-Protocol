@@ -9,10 +9,17 @@ function wp_init() {
     if (variable_global_exists("wp_ready")) return;
     global.wp_ready = true;
     global.test_mode = false;
+    global.test_suite = "core";
     for (var _i = 1; _i <= parameter_count(); ++_i) {
-        if (parameter_string(_i) == "--wp-test") global.test_mode = true;
+        // --wp-test=<suite> runs one independent part of the integration test (see obj_test and tools/test.ps1).
+        var _arg = parameter_string(_i);
+        if (string_copy(_arg,1,9) == "--wp-test") {
+            global.test_mode = true;
+            if (string_copy(_arg,10,1) == "=") global.test_suite = string_delete(_arg,1,10);
+        }
     }
-    global.file_prefix = global.test_mode ? "wp_test_" : "wp_";
+    global.file_prefix = global.test_mode ? "wp_test_" + global.test_suite + "_" : "wp_";
+    if (global.test_mode) wp_test_begin();
     // 1.3 presentation state: screen shake, overlay fade-in, result reveal and room transitions.
     global.shake = 0;
     global.overlay_t = 0;
@@ -138,4 +145,20 @@ function wp_wave_summary(_wave) {
     var _out="";
     for(var _j=0;_j<4;++_j) if(_counts[_j]>0) _out+=(_out==""?"":"  /  ")+_names[_j]+" "+string(_counts[_j]);
     return _out;
+}
+
+// Automated tests: suites run at the same time, so each one starts from its own clean files and reports a crash as a failure.
+function wp_test_begin() {
+    var _files=["save.json","save.bak","slot1.json","slot1.bak","slot2.json","slot2.bak","slot3.json","slot3.bak","settings.json","story.json","story.bak","results.json"];
+    for (var _i=0;_i<array_length(_files);++_i) if (file_exists(global.file_prefix+_files[_i])) file_delete(global.file_prefix+_files[_i]);
+    global.test_failed=false;
+    exception_unhandled_handler(function(_e) {
+        if (global.test_failed) return 1;   // a failed check has already written its report
+        _e=is_struct(_e)?_e:{longMessage:string(_e)};
+        show_debug_message("FATAL: "+string(_e.longMessage));
+        var _h=file_text_open_write(global.file_prefix+"results.json");
+        file_text_write_string(_h,json_stringify({passed:false,checks:0,log:"RUNTIME ERROR: "+string(_e.longMessage)}));
+        file_text_close(_h);
+        return 1;
+    });
 }

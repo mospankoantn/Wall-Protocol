@@ -1,6 +1,18 @@
 ticks++;
+// Campaign suites draw every tenth frame only; the simulation step is fixed, so results do not change.
+if(phase==13)draw_enable_drawevent(ticks mod 10==0);else draw_enable_drawevent(true);
 switch(phase) {
     case 0:
+        // Independent suites start from the same fresh survival run.
+        switch(global.test_suite) {
+            case "core":break;
+            case "campaign1":campaign=0;phase=13;ticks=0;exit;
+            case "campaign2":campaign=1;phase=13;ticks=0;exit;
+            case "sandbox":phase=18;ticks=0;exit;
+            case "story":
+                wp_build(wp_pad_by_key("pad_01"),0);wp_start_wave();phase=40;ticks=0;exit;
+            default:check(false,"known test suite: "+global.test_suite);exit;
+        }
         check(instance_number(obj_build_pad)==12,"12 authored build pads");
         check(array_length(obj_game.route)==10,"10 authored route nodes");
         check(instance_number(obj_app)==1&&instance_number(obj_audio)==1,"persistent services are unique");
@@ -92,13 +104,13 @@ switch(phase) {
         check(instance_number(obj_button)==_count+1,"missing button is restored once");
         check(_pad.x==257,"fallback preserves edited pad coordinates");_pad.x-=9;
         wp_ensure_buttons();check(instance_number(obj_button)==_count+1,"fallback is idempotent");
-        campaign=0;last_wave=-1;phase=13;ticks=0;break;
+        phase=15;ticks=0;break;
     case 13:
         if(ticks>60000){check(false,"campaign timeout");break;}
         if(obj_game.result==2){check(false,"campaign must be winnable without bonus gold");break;}
         if(obj_game.result==1) {
             check(true,"eight waves won at "+string(campaign+1)+"x speed, HP "+string(obj_game.base_hp)+", kills "+string(obj_game.kills));
-            capture_name="wp_test_victory_"+string(campaign)+".png";
+            draw_enable_drawevent(true);capture_name="wp_test_victory_"+string(campaign)+".png";
             phase=14;ticks=0;break;
         }
         if(!obj_wave.active&&last_wave!=obj_game.wave) {
@@ -116,12 +128,11 @@ switch(phase) {
             obj_game.time_scale=campaign+1;wp_start_wave();
             test_log("Campaign "+string(campaign+1)+", wave "+string(obj_game.wave)+", gold "+string(obj_game.gold));
         }
-        if(obj_game.wave==5&&ticks mod 100==0)capture_name="wp_test_battle_en.png";
+        if(obj_game.wave==5&&ticks mod 100==0){draw_enable_drawevent(true);capture_name="wp_test_battle_en.png";}
         break;
     case 14:
         if(ticks<4)break;
-        if(campaign==0){campaign=1;last_wave=-1;wp_new_game();phase=13;ticks=0;break;}
-        wp_new_game();phase=15;ticks=0;break;
+        finish();break;
     case 15:
         if(ticks<4)break;
         // Exercise actual breach/death path at the end of the editable route.
@@ -135,12 +146,13 @@ switch(phase) {
         capture_name="wp_test_defeat_en.png";phase=17;ticks=0;break;
     case 17:
         if(ticks<4)break;
-        wp_new_game();phase=18;ticks=0;break;
+        finish();break;
     case 18:
         if(ticks<4)break;
         wp_page("pause");wp_save(true);wp_save(true);
         campaign_save=json_stringify(wp_read_json(global.file_prefix+"save.json"));
         campaign_backup=json_stringify(wp_read_json(global.file_prefix+"save.bak"));
+        campaign_state=json_stringify(wp_snapshot());   // the file also carries a timestamp (meta)
         wp_action("menu");phase=19;ticks=0;break;
     case 19:
         if(ticks<4)break;
@@ -216,7 +228,11 @@ switch(phase) {
         wp_action("continue");phase=29;ticks=0;break;
     case 29:
         if(ticks<4)break;
-        check(room==rm_game&&global.page=="pause"&&campaign_save==json_stringify(wp_snapshot()),"expedition resumes unchanged after test room");
+        check(room==rm_game&&global.page=="pause"&&campaign_state==json_stringify(wp_snapshot()),"expedition resumes unchanged after test room");
+        finish();break;
+    case 40:
+        if(ticks<120)break;
+        wp_page("pause");saved=wp_snapshot();wp_save(true);
         // ---- 1.4: rules, maps, story progress, save format 3 and slots (logic first, then a story battle across rooms) ----
         var _surv=wp_rules_for(0,0);
         check(_surv.total==8&&array_length(wp_wave_list(8,_surv))==23&&wp_wave_list(8,_surv)[22]==3&&array_length(wp_wave_list(1,_surv))==8,"survival rules reproduce the 1.3 campaign");
@@ -303,7 +319,5 @@ switch(phase) {
         global.story=wp_story_default();
         if(file_exists(global.file_prefix+"story.json"))file_delete(global.file_prefix+"story.json");
         if(file_exists(global.file_prefix+"story.bak"))file_delete(global.file_prefix+"story.bak");
-        test_log("ALL TESTS PASSED: "+string(checks));
-        wp_write_json("wp_test_results.json",{passed:true,checks:checks,log:global.test_log});
-        game_end();break;
+        finish();break;
 }

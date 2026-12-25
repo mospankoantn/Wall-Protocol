@@ -1,2 +1,8 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Auto detect text files; the project keeps LF everywhere (AGENTS.md).
+* text=auto eol=lf
+*.png binary
+*.wav binary
+*.ogg binary
+*.ico binary
+*.zip binary
+*.exe binary

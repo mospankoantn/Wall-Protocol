@@ -6,7 +6,12 @@ game_set_speed(1000,gamespeed_fps);display_reset(0,false);
 global.test_log="";
 test_log=function(_s){global.test_log+=_s+"\n";show_debug_message(_s);};
 check=function(_condition,_label) {
-    if(!_condition){test_log("FAIL: "+_label);wp_write_json("wp_test_results.json",{passed:false,checks:checks,log:global.test_log});game_end();throw _label;}
+    if(!_condition){test_log("FAIL: "+_label);wp_write_json(global.file_prefix+"results.json",{passed:false,checks:checks,log:global.test_log});global.test_failed=true;game_end();throw _label;}
     checks++;test_log("PASS: "+_label);
 };
-test_log("Wall Protocol runtime integration test");
+finish=function() {
+    test_log("SUITE PASSED: "+global.test_suite+", checks "+string(checks));
+    wp_write_json(global.file_prefix+"results.json",{passed:true,checks:checks,log:global.test_log});
+    game_end();
+};
+test_log("Wall Protocol runtime integration test, suite "+global.test_suite);
