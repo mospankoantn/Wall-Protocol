@@ -41,7 +41,7 @@ function wp_specialize(_tower,_spec) {
     if(o_game.gold<_cost){wp_notice(wp_tr("Not enough aether.","Недостатньо ефіру."));wp_sound(snd_error,.7);return false;}
     o_game.gold-=_cost;_tower.level=4;_tower.spec=_spec;_tower.invested+=_cost;_tower.cooldown=0;_tower.shots=0;
     var _c=wp_tower_color(_tower.tower_kind);
-    wp_fx(_tower.x,_tower.y,1,_c,80);wp_fx(_tower.x,_tower.y-30,3,_c,80);wp_fx(_tower.x,_tower.y,0,global.col.gold,60);wp_sound(snd_upgrade,1);
+    wp_fx(_tower.x,_tower.y,1,_c,80);wp_fx(_tower.x,_tower.y-30,3,_c,80);wp_fx(_tower.x,_tower.y,0,global.col.gold,60);wp_sound(snd_path,.9);
     return true;
 }
 // Chain lightning: hits at once, then jumps to the nearest enemy that was not hit yet.
@@ -78,7 +78,7 @@ function wp_enemy_desc(_kind) {
         case 0:return wp_tr("Slow and many.","Повільні, але їх багато.");
         case 1:return wp_tr("Very tough. Costs the core 2.","Дуже живучий. Забирає 2 міцності ядра.");
         case 2:return wp_tr("Fast. Slow it down.","Швидкий. Сповільнюйте його.");
-        case 3:return wp_tr("At half health it calls the dead and stuns towers nearby.","На половині здоров'я кличе мерців і глушить вежі поруч.");
+        case 3:return wp_tr("At half health it calls the dead and stuns towers nearby.","На половині здоров'я кличе мерців і глушить вежі.");
         case 4:return wp_tr("Armour stops weak arrows. Use magic.","Броня спиняє слабкі стріли. Бийте магією.");
         case 5:return wp_tr("Heals everyone around. Kill it first.","Лікує всіх довкола. Знищуйте першим.");
     }
@@ -109,7 +109,7 @@ function wp_boss_enrage(_boss) {
     }
     with(o_tower)if(point_distance(x,y,_boss.x,_boss.y)<=190){stun_t=3;wp_fx(x,y-30,3,global.col.purple,50);}
     wp_fx(_boss.x,_boss.y,1,global.col.purple,190);wp_fx(_boss.x,_boss.y-30,3,global.col.red,90);
-    wp_sound(snd_boss,1);wp_shake(.6);
+    wp_sound(snd_enrage,1);wp_shake(.6);
     wp_notice(wp_tr("The Colossus calls the dead! Towers nearby are stunned.","Колос кличе мерців! Найближчі вежі приголомшено."));
 }
 
@@ -125,7 +125,7 @@ function wp_ability_use(_a) {
     if(!wp_ability_ready(_a)){wp_sound(snd_error,.5);return false;}
     if(_a==0){o_game.aiming=!o_game.aiming;wp_sound(snd_click,.6);return true;}
     o_game.stop_cd=wp_ability_total(1);o_game.stop_t=3.5;o_game.aiming=false;
-    wp_fx(WP_FIELD/2,385,1,global.col.teal,520);wp_sound(snd_frost,1);
+    wp_fx(WP_FIELD/2,385,1,global.col.teal,520);wp_sound(snd_timestop,1);
     return true;
 }
 function wp_cast_fire(_x,_y) {
@@ -133,7 +133,7 @@ function wp_cast_fire(_x,_y) {
     o_game.aiming=false;o_game.fire_cd=wp_ability_total(0);
     var _eff=wp_wave_eff(max(1,o_game.wave));
     wp_hazard(_x,_y,85,3,(14+4*_eff),90+18*_eff,.5);
-    wp_sound(snd_rune,.8);
+    wp_sound(snd_fire,.9);
     return true;
 }
 // Burning ground (o_hazard): _dps while it lasts; with a delay and an impact it is a falling meteor first.

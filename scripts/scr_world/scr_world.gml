@@ -134,9 +134,16 @@ function wp_damage(_enemy,_damage,_magic=false,_pierce=false) {
     if(_enemy.hp<=0) {
         o_game.gold+=_enemy.reward;o_game.kills++;
         wp_fx(_enemy.x,_enemy.y,0,global.col.gold,22);
-        if(_enemy.enemy_kind==0)wp_sound(snd_hit,.35,.1);else wp_sound(snd_death,_enemy.enemy_kind==3?.9:.5,.08);
+        if(_enemy.enemy_kind==0)wp_sound(snd_hit,.35,.1);else wp_sound(_enemy.enemy_kind==4?snd_shatter:(_enemy.enemy_kind==6?snd_wraith:snd_death),_enemy.enemy_kind==3?.9:.5,.08);
         wp_popup(_enemy.x,_enemy.y-34,"+"+string(_enemy.reward),global.col.gold);
         if(_enemy.enemy_kind==3){wp_fx(_enemy.x,_enemy.y,1,global.col.purple,130);wp_fx(_enemy.x,_enemy.y,0,global.col.gold,70);wp_shake(.55);}
+        // Every kind falls in its own way.
+        switch(_enemy.enemy_kind) {
+            case 1:wp_fx(_enemy.x,_enemy.y,1,global.col.muted,42);break;
+            case 4:wp_fx(_enemy.x,_enemy.y-14,0,c_white,38);wp_fx(_enemy.x,_enemy.y-14,3,global.col.gold,24);break;
+            case 5:wp_fx(_enemy.x,_enemy.y-18,3,global.col.heal,50);wp_fx(_enemy.x,_enemy.y,1,global.col.heal,46);break;
+            case 6:wp_fx(_enemy.x,_enemy.y-18,1,global.col.teal,48);wp_fx(_enemy.x,_enemy.y-24,3,c_white,34);break;
+        }
         wp_ghost(_enemy);
         instance_destroy(_enemy);
     } else if(_enemy.enemy_kind==3&&!_enemy.enraged&&_enemy.hp<=_enemy.max_hp*.5)wp_boss_enrage(_enemy);

@@ -15,12 +15,15 @@ function wp_test_defence(_count,_level) {
 function wp_test_screens() {
     return [
         {name:"menu",go:function(){wp_room_goto(r_menu);},wait:20},
+        {name:"setup",go:function(){global.records.endless[1]=17;global.mode_pref=2;wp_action("new");}},
         {name:"options",go:function(){wp_page("options");}},
         {name:"chapters",go:function(){global.story.unlocked=3;global.story.stars=[3,2,0,0,0];global.story.times=[180,240,0,0,0];wp_story_open();}},
         {name:"slots",go:function(){global.return_page="main";wp_slots_open("load");}},
         {name:"guide0",go:function(){global.text_page=0;global.text_return=r_menu;wp_room_goto(r_text);}},
         {name:"guide1",go:function(){global.text_page=1;}},
         {name:"guide2",go:function(){global.text_page=2;}},
+        {name:"guide3",go:function(){global.text_page=3;}},
+        {name:"guide4",go:function(){global.text_page=4;}},
         {name:"brief",go:function(){wp_story_start(0,false);},wait:400}
     ];
 }
@@ -36,6 +39,15 @@ function wp_test_battles() {
         {name:"battle3",go:function(){wp_test_defence(5,3);o_game.wave=7;wp_start_wave();},wait:900},
         {name:"battle4",go:function(){wp_story_start(4,true);},wait:4},
         {name:"battle4",go:function(){wp_test_defence(8,3);o_game.wave=4;wp_start_wave();},wait:900},
+        {name:"states",go:function(){
+            // All enemy states, burning ground, lightning, stopped time and a selected level 3 tower at once.
+            with(o_enemy)instance_destroy();o_game.wave=5;o_wave.active=true;o_wave.queue=wp_wave_list(5);o_wave.spawn_index=99;
+            for(var _k=0;_k<7;++_k){var _e=wp_test_enemy(_k,120+_k*120);_e.hp=_e.max_hp*.9;if(_k==0)_e.freeze_t=9;if(_k==1)_e.curse_t=9;if(_k==2){_e.slow_t=9;_e.slow_factor=.5;}if(_k==3)_e.enraged=true;if(_k==6)_e.phase_t=3.4;}
+            o_game.stop_t=3;o_game.fire_cd=20;wp_hazard(500,140,70,5,1);
+            var _t=instance_find(o_tower,0);_t.level=3;_t.spec=0;o_game.selected_pad=wp_pad_by_key(_t.pad_key);
+            global.mx=1200;global.my=360;
+        },wait:20},
+        {name:"tips",go:function(){o_game.selected_pad=noone;global.mx=1165;global.my=275;o_game.stop_t=0;o_game.aiming=true;},wait:10},
         {name:"banner",go:function(){o_wave.active=false;with(o_enemy)instance_destroy();wp_start_wave();},wait:40},
         {name:"pause",go:function(){wp_page("pause");}},
         {name:"result",go:function(){wp_page("game");wp_end_run(1);},wait:400},

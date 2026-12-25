@@ -47,6 +47,7 @@ function wp_sandbox_label(_action) {
         case "lab_spawn1":return wp_tr("+ Brute","+ Громила");
         case "lab_spawn2":return wp_tr("+ Runner","+ Бігун");
         case "lab_spawn3":return wp_tr("+ Colossus","+ Колос");
+        case "lab_spawn4":case "lab_spawn5":case "lab_spawn6":return "+ "+wp_enemy_name(real(string_char_at(_action,10)));
         case "lab_swarm":return wp_tr("+ 12 enemies","+ 12 ворогів");
         case "lab_clear":return wp_tr("Clear enemies","Прибрати ворогів");
         case "lab_gold":return wp_tr("+ 1000 aether","+ 1000 ефіру");
@@ -78,44 +79,11 @@ function wp_sandbox_action(_action) {
     }
 }
 
-// Fallback only: existing room-authored buttons always win.
+// Fallback only: existing room-authored buttons always win. The battle panel and the options come from scr_layout.
 function wp_sandbox_buttons() {
-    return [
-        {"x":1084,"y":168,"action":"wave","page":"game","button_w":258,"nav_order":0},
-        {"x":1084,"y":227,"action":"speed","page":"game","button_w":124,"nav_order":1},
-        {"x":1218,"y":227,"action":"pause","page":"game","button_w":124,"nav_order":2},
-        {"x":1084,"y":398,"action":"build0","page":"game","button_w":258,"nav_order":3},
-        {"x":1084,"y":458,"action":"build1","page":"game","button_w":258,"nav_order":4},
-        {"x":1084,"y":518,"action":"build2","page":"game","button_w":258,"nav_order":5},
-        {"x":1084,"y":584,"action":"upgrade","page":"game","button_w":258,"nav_order":6},
-        {"x":1084,"y":641,"action":"sell","page":"game","button_w":258,"nav_order":7},
-        {"x":503,"y":300,"action":"music","page":"options","button_w":360,"nav_order":0},
-        {"x":503,"y":360,"action":"sfx","page":"options","button_w":360,"nav_order":1},
-        {"x":503,"y":420,"action":"fullscreen","page":"options","button_w":360,"nav_order":2},
-        {"x":503,"y":480,"action":"language","page":"options","button_w":360,"nav_order":3},
-        {"x":503,"y":540,"action":"effects","page":"options","button_w":360,"nav_order":4},
-        {"x":503,"y":622,"action":"back","page":"options","button_w":360,"nav_order":5},
-        {"x":503,"y":355,"action":"english","page":"language","button_w":360,"nav_order":0},
-        {"x":503,"y":417,"action":"ukrainian","page":"language","button_w":360,"nav_order":1},
-        {"x":503,"y":460,"action":"retry","page":"result","button_w":360,"nav_order":0},
-        {"x":503,"y":522,"action":"menu","page":"result","button_w":360,"nav_order":1},
-        {"x":503,"y":320,"action":"resume","page":"pause","button_w":360,"nav_order":0},
-        {"x":503,"y":390,"action":"options","page":"pause","button_w":360,"nav_order":1},
-        {"x":503,"y":460,"action":"lab_reset","page":"pause","button_w":360,"nav_order":2},
-        {"x":503,"y":530,"action":"menu","page":"pause","button_w":360,"nav_order":3},
-        {"x":24,"y":544,"action":"lab_spawn0","page":"game","button_w":192,"button_h":40,"nav_order":8},
-        {"x":228,"y":544,"action":"lab_spawn1","page":"game","button_w":192,"button_h":40,"nav_order":9},
-        {"x":432,"y":544,"action":"lab_spawn2","page":"game","button_w":192,"button_h":40,"nav_order":10},
-        {"x":636,"y":544,"action":"lab_spawn3","page":"game","button_w":192,"button_h":40,"nav_order":11},
-        {"x":840,"y":544,"action":"lab_swarm","page":"game","button_w":192,"button_h":40,"nav_order":12},
-        {"x":24,"y":590,"action":"lab_clear","page":"game","button_w":192,"button_h":40,"nav_order":13},
-        {"x":228,"y":590,"action":"lab_gold","page":"game","button_w":192,"button_h":40,"nav_order":14},
-        {"x":432,"y":590,"action":"lab_heal","page":"game","button_w":192,"button_h":40,"nav_order":15},
-        {"x":636,"y":590,"action":"lab_god","page":"game","button_w":192,"button_h":40,"nav_order":16},
-        {"x":840,"y":590,"action":"lab_cycle","page":"game","button_w":192,"button_h":40,"nav_order":17},
-        {"x":24,"y":636,"action":"lab_victory","page":"game","button_w":192,"button_h":40,"nav_order":18},
-        {"x":228,"y":636,"action":"lab_defeat","page":"game","button_w":192,"button_h":40,"nav_order":19},
-        {"x":432,"y":636,"action":"lab_reset","page":"game","button_w":192,"button_h":40,"nav_order":20},
-        {"x":636,"y":636,"action":"lab_menu","page":"game","button_w":192,"button_h":40,"nav_order":21}
-    ];
+    var _list=[],_rows=[["lab_spawn0","lab_spawn1","lab_spawn2","lab_spawn3","lab_swarm"],["lab_spawn4","lab_spawn5","lab_spawn6"],["lab_clear","lab_gold","lab_heal","lab_god","lab_cycle"],["lab_victory","lab_defeat","lab_reset","lab_menu"]];
+    var _pause=["resume","options","lab_reset","menu"];
+    for(var _p=0;_p<4;++_p)array_push(_list,{x:503,y:320+_p*70,action:_pause[_p],page:"pause",button_w:360,nav_order:_p});
+    for(var _r=0;_r<4;++_r)for(var _c=0;_c<array_length(_rows[_r]);++_c)array_push(_list,{x:24+_c*204,y:532+_r*38,action:_rows[_r][_c],page:"game",button_w:192,button_h:34,nav_order:11+_r*5+_c});
+    return _list;
 }

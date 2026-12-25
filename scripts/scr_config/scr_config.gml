@@ -5,6 +5,7 @@
 #macro WP_ART .5
 #macro WP_STUDIO "Eclipse Wire"
 #macro WP_SAVE_VERSION 4
+#macro WP_GUIDE_PAGES 5
 #macro WP_VERSION "1.4"
 
 function wp_init() {
@@ -72,12 +73,12 @@ function wp_init() {
     global.ui_time = 0;
     global.focus_button = noone;
     global.input_lock = 0;
-    global.col = {bg:make_color_rgb(10,18,25),panel:make_color_rgb(17,29,37),line:make_color_rgb(57,77,83),text:make_color_rgb(230,229,215),muted:make_color_rgb(146,166,170),gold:make_color_rgb(213,175,101),teal:make_color_rgb(92,207,204),red:make_color_rgb(225,102,103),purple:make_color_rgb(167,125,231),storm:make_color_rgb(190,214,255)};
+    global.col = {bg:make_color_rgb(10,18,25),panel:make_color_rgb(17,29,37),line:make_color_rgb(57,77,83),text:make_color_rgb(230,229,215),muted:make_color_rgb(146,166,170),gold:make_color_rgb(213,175,101),teal:make_color_rgb(92,207,204),red:make_color_rgb(225,102,103),purple:make_color_rgb(167,125,231),storm:make_color_rgb(255,226,110),heal:make_color_rgb(110,235,120),fire:make_color_rgb(255,120,40)};
     global.towers = [
         {cost:90,damage:20,range:175,rate:0.55,rate_up:.12,sprite:spr_archer,object:o_tower_archer,sound:snd_arrow,specs:[{damage:2.1,range:45,rate:1.35},{damage:.8,range:10,rate:1}]},
         {cost:135,damage:34,range:165,rate:1.05,rate_up:.08,sprite:spr_rune,object:o_tower_rune,sound:snd_rune,specs:[{damage:1.15,range:10,rate:1},{damage:1.25,range:20,rate:1}]},
         {cost:110,damage:11,range:155,rate:0.72,rate_up:.10,sprite:spr_frost,object:o_tower_frost,sound:snd_frost,specs:[{damage:1.6,range:15,rate:1},{damage:1.4,range:0,rate:1}]},
-        {cost:160,damage:24,range:150,rate:1,rate_up:.10,sprite:spr_storm,object:o_tower_storm,sound:snd_rune,specs:[{damage:1.2,range:15,rate:1},{damage:2.2,range:25,rate:1}]}
+        {cost:160,damage:24,range:150,rate:1,rate_up:.10,sprite:spr_storm,object:o_tower_storm,sound:snd_storm,specs:[{damage:1.2,range:15,rate:1},{damage:2.2,range:25,rate:1}]}
     ];
     // armor weakens arrows and shards, ward weakens magic (a hit always keeps a quarter of its damage). size: shadow width.
     global.enemies = [
@@ -105,8 +106,9 @@ function wp_tr(_en, _uk) { return global.lang == "uk" ? _uk : _en; }
 function wp_tower_name(_kind) {
     return [wp_tr("Warden ballista","Вартова баліста"),wp_tr("Runic spire","Рунний шпиль"),wp_tr("Frost ward","Крижаний оберіг"),wp_tr("Storm obelisk","Грозовий обеліск")][_kind];
 }
+function wp_tower_short(_kind) { return [wp_tr("Ballista","Баліста"),wp_tr("Rune","Руна"),wp_tr("Frost","Лід"),wp_tr("Storm","Гроза")][_kind]; }
 function wp_tower_desc(_kind) {
-    return [wp_tr("Fast, precise single-target shots.","Швидкі точні постріли в одну ціль."),wp_tr("Explosions damage nearby enemies.","Вибух завдає шкоди групі ворогів."),wp_tr("Slows enemies, buying you time.","Сповільнює ворогів, виграючи час."),wp_tr("Lightning jumps between three enemies.","Блискавка перестрибує між трьома ворогами.")][_kind];
+    return [wp_tr("Fast, precise single-target shots.","Швидкі точні постріли в одну ціль."),wp_tr("Explosions damage nearby enemies.","Вибух завдає шкоди групі ворогів."),wp_tr("Slows enemies, buying you time.","Сповільнює ворогів, виграючи час."),wp_tr("Lightning jumps between three enemies.","Блискавка б'є трьох ворогів поспіль.")][_kind];
 }
 // Targeting priority of a tower: 0 first on the road, 1 last, 2 highest HP, 3 nearest to the tower.
 function wp_target_name(_mode) {

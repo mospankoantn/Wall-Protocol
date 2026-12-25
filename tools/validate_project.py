@@ -88,7 +88,7 @@ def main():
             path=folder/item['soundFile'];check(path.exists(),f'Missing sound {name}')
             if path.exists():
                 with wave.open(str(path),'rb') as f:
-                    want=2 if name in ('snd_ambience','snd_battle') else 1   # music loops are stereo, effects are mono
+                    want=2 if name in ('snd_ambience','snd_battle','snd_menu','snd_colossus') else 1   # music loops are stereo, effects are mono
                     check(f.getframerate()==44100 and f.getsampwidth()==2 and f.getnchannels()==want,f'Audio format {name}')
                     check(item.get('duration',0)>0 and abs(item['duration']-f.getnframes()/44100)<.01,f'Sound duration {name}')
                     peak=int(np.abs(np.frombuffer(f.readframes(f.getnframes()),dtype='<i2').astype(np.int32)).max())

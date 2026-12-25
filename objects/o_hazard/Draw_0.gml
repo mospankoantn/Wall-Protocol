@@ -1,4 +1,4 @@
-var _fire=make_color_rgb(255,120,40);
+var _fire=global.col.fire;
 if(delay>0) {
     // The meteor comes in from the upper right; the ring shows where it will land.
     var _p=delay/.5;

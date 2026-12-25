@@ -346,7 +346,7 @@ function wp_chapters_draw() {
         wp_text_a(914,300,wp_tr("LOCKED","ЗАБЛОКОВАНО"),fnt_heading,global.col.muted,fa_center,_a);
         wp_text_a(914,340,wp_tr("Clear chapter "+string(_sel)+" first.","Спершу пройдіть розділ "+string(_sel)+"."),fnt_ui,global.col.muted,fa_center,_a);
     } else {
-        var _rules=wp_rules_for(1,_sel);
+        var _rules=wp_rules_for(1,_sel,global.diff_pref);
         wp_text_a(668,472,wp_roman(_sel)+"   "+wp_chapter_title(_sel),fnt_ui,global.col.gold,fa_left,_a);
         wp_text_a(668,496,wp_tr("Map: ","Карта: ")+wp_map_name(_rules.map)+"   /   "+string(_rules.total)+wp_tr(" waves"," хвиль")+(array_length(_rules.boss)>0?wp_tr("   /   Colossus"," / Колос"):""),fnt_ui,global.col.muted,fa_left,_a);
         if(_s.stars[_sel]>0) {
@@ -355,5 +355,5 @@ function wp_chapters_draw() {
         }
         wp_wrap(668,526,wp_chapter_blurb(_sel),492);
     }
-    if(_s.ending>0)wp_text_a(206,556,wp_tr("Ending reached: ","Досягнуто фінал: ")+wp_ending_name(_s.ending),fnt_ui,global.col.gold,fa_left,_a);
+    if(_s.ending>0)wp_text_a(206,516,wp_tr("Ending reached: ","Досягнуто фінал: ")+wp_ending_name(_s.ending),fnt_ui,global.col.gold,fa_left,_a);
 }

@@ -14,8 +14,8 @@ if(_speed>0) {
         heal_t-=_dt;
         if(heal_t<=0) {
             heal_t=2.2;var _healed=false;
-            with(o_enemy)if(id!=other.id&&hp>0&&hp<max_hp&&point_distance(x,y,other.x,other.y)<=110){hp=min(max_hp,hp+max_hp*(enemy_kind==3?.015:.06));wp_fx(x,y-18,3,global.col.red,22);_healed=true;}
-            if(_healed)wp_fx(x,y,1,global.col.red,110);
+            with(o_enemy)if(id!=other.id&&hp>0&&hp<max_hp&&point_distance(x,y,other.x,other.y)<=110){hp=min(max_hp,hp+max_hp*(enemy_kind==3?.015:.06));wp_fx(x,y-18,3,global.col.heal,22);_healed=true;}
+            if(_healed){wp_fx(x,y,1,global.col.heal,110);wp_sound(snd_heal,.45,.05);}
         }
     }
 }

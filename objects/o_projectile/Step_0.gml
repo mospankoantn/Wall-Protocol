@@ -22,7 +22,7 @@ if(point_distance(x,y,_tx,_ty)<=_step+6) {
     } else if(_alive) {
         if(shot_kind==2){
             wp_slow(target,wp_tower_slow(tower_level),1.7+(min(tower_level,3)-1)*.35);wp_fx(_tx,_ty,0,global.col.teal,20);
-            if(special){wp_freeze(target,1.3);wp_fx(_tx,_ty,3,global.col.teal,46);wp_sound(snd_frost,.7);}
+            if(special){wp_freeze(target,1.3);wp_fx(_tx,_ty,3,global.col.teal,46);wp_sound(snd_freeze,.8);}
         }
         var _siege=shot_kind==0&&shot_spec==1,_hit=target;
         if(_siege) {

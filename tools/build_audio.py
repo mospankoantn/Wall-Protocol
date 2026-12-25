@@ -1,4 +1,4 @@
-"""Deterministic procedural audio for Wall Protocol 1.3 (numpy + scipy, no samples, no downloads).
+"""Deterministic procedural audio for Wall Protocol (numpy + scipy, no samples, no downloads).
 
 Writes 44.1 kHz 16-bit WAV files into sounds/<name>/<name>.wav, updates each GameMaker
 sound .yy (duration / channel format) and registers new sounds in `Wall Protocol.yyp`.
@@ -6,10 +6,14 @@ Safe to re-run: output is deterministic and registration is idempotent.
 
     python tools/build_audio.py            # everything
     python tools/build_audio.py --report   # also print level / loop-seam statistics
+    python tools/build_audio.py --new      # only the sounds added in 1.5
 
 Sound effects are mono. The two music layers are stereo and loop sample-accurately:
 every tail is wrapped around the loop point (circular reverb), constant tones use whole
 cycles and noise is cross-faded, so there is no click or gap when the loop restarts.
+
+Sounds of 1.5 (SFX_15, menu theme, Colossus layer) are made last, each with its own seed: the older files stay
+byte-identical and one sound can be changed without touching the others.
 """
 from pathlib import Path
 import json, re, sys, wave
@@ -343,6 +347,121 @@ def music_battle():
     return fit(mix, .62)
 
 
+# ----------------------------------------------------------------------------- 1.5
+def crackle(d, density, lo=1500, hi=7000):
+    """Short random sparks."""
+    n = len(tt(d)); x = np.zeros(n); at = rng.integers(0, n, int(density * d)); x[at] = rng.uniform(-1, 1, len(at))
+    return bp(x, lo, hi) * 6
+def s_storm():
+    out = np.zeros(int(SR * .8))
+    place(out, hp(noise(.05), 1500) * env(.05, .0005, .012) * 1.1, 0)                 # the snap
+    t = tt(.4); arc = np.sign(np.sin(2 * np.pi * 92 * t + 3 * np.sin(2 * np.pi * 31 * t))) * (.6 + .4 * rng.standard_normal(len(t)))
+    place(out, bp(arc, 900, 6500) * env(.4, .001, .07) * .55, 0)
+    place(out, crackle(.45, 160) * env(.45, .002, .13) * .5, SR * .03)
+    place(out, np.sin(sweep_phase(140, 48, .5, 5)) * env(.5, .001, .12) * .7, 0)
+    return reverb(out, make_ir(.7, 51, stereo=False))[:len(out) + int(SR * .2)]
+def s_fire():                                                                        # falling fire: whistle and roar
+    d = .75; t = tt(d); out = np.zeros(int(SR * 1.0)); rise = (t / d) ** 1.6
+    place(out, bp(noise(d), 250, 1800) * rise * 1.0, 0)
+    place(out, np.sin(sweep_phase(1250, 320, d, 2)) * rise * .12, 0)
+    place(out, crackle(d, 120, 1200, 5000) * rise * .4, 0)
+    return fade_out(out, .15)
+def s_impact():
+    out = np.zeros(int(SR * 1.9))
+    place(out, np.sin(sweep_phase(120, 27, 1.2, 4)) * env(1.2, .002, .35) * 1.2, 0)
+    place(out, np.tanh(lp(noise(.9), 1300) * env(.9, .002, .16) * 3) * .75, 0)
+    place(out, bp(noise(1.6), 350, 2400) * env(1.6, .05, .45) * .25, SR * .05)         # burning tail
+    place(out, crackle(1.5, 70, 1000, 5000) * env(1.5, .02, .5) * .5, SR * .1)
+    return reverb(out, make_ir(1.1, 52, stereo=False))[:len(out) + int(SR * .4)]
+def s_timestop():
+    out = np.zeros(int(SR * 2.4))
+    for i, f in enumerate([880, 659.25, 440, 329.63]): place(out, bell(f, 1.8, 3.51, 2.2, .7) * (.3 - i * .03), SR * i * .09)
+    rev = (bell(587.33, .9, 2.76, 2.5, .3) * .5)[::-1]; place(out, rev, 0)              # reversed bell: time is pulled back
+    place(out, np.sin(sweep_phase(220, 41, 1.8, 2)) * env(1.8, .05, .6) * .6, SR * .25)
+    for i in range(4): place(out, bp(noise(.03), 1800, 4200) * env(.03, .001, .006) * (.7 - i * .14), SR * (.95 + i * .32))   # slowing clock
+    return reverb(out, make_ir(1.8, 53, stereo=False))[:len(out) + int(SR * .7)]
+def s_heal():
+    d = 1.0; t = tt(d); out = np.zeros(int(SR * d)); src = sum(saw(f, d, c) for f in (196, 233.08) for c in (-9, 7)) / 4
+    place(out, vowel(src, 'oh') * np.sin(np.pi * t / d) ** 1.3 * 2.0, 0)
+    for i, n in enumerate([79, 82, 86]): place(out, np.sin(2 * np.pi * midi(n) * tt(.5)) * env(.5, .06, .13) * .07, SR * (.2 + i * .08))
+    return reverb(out, make_ir(1.0, 54, stereo=False))[:len(out) + int(SR * .3)]
+def s_wraith():
+    d = 1.1; t = tt(d); out = np.zeros(int(SR * d)); f = 520 - 260 * (t / d) + 14 * np.sin(2 * np.pi * 7 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR; breath = bp(noise(d), 500, 2600)
+    place(out, (np.sin(ph) * .35 + breath * .4) * np.minimum(t / .06, 1) * np.exp(-t / .4), 0)
+    return reverb(out, make_ir(1.6, 55, stereo=False))[:len(out) + int(SR * .6)]
+def s_shatter():                                                                     # a shield falls apart
+    out = np.zeros(int(SR * .9))
+    place(out, bell(310, .7, 2.76, 4.0, .14) * .6, 0); place(out, bell(743, .5, 4.11, 3.2, .1) * .35, SR * .02)
+    place(out, bp(noise(.12), 700, 4800) * env(.12, .001, .022), 0)
+    for i in range(4): place(out, bell(rng.uniform(900, 2100), .3, 2.76, 2, .05) * .2, SR * (.09 + i * .06))
+    return reverb(out, make_ir(.6, 56, stereo=False))[:len(out) + int(SR * .2)]
+def s_freeze():
+    out = np.zeros(int(SR * 1.0))
+    place(out, crackle(.35, 260, 2500, 9000) * env(.35, .08, .12) * .8, 0)
+    for i, f in enumerate([1975.5, 2637, 3951]): place(out, bell(f, .7, 1.41, 1.4, .2) * (.3 - i * .06), SR * (.06 + i * .025))
+    place(out, bp(noise(.2), 900, 2600) * env(.2, .002, .04) * .6, SR * .1)
+    return reverb(out, make_ir(.9, 57, stereo=False))[:len(out) + int(SR * .3)]
+def s_path():                                                                        # a tower takes its path: chord, hammer, choir
+    out = np.zeros(int(SR * 2.4))
+    place(out, drum(120, 48, .3, .9) * .8, 0); place(out, bell(1174.66, .9, 2.76, 2.6, .25) * .3, SR * .03)
+    for i, n in enumerate([62, 69, 74, 78, 81]): place(out, bell(midi(n), 1.8, 3.51, 2.0, .6) * .24, SR * (.12 + i * .07))
+    d = 1.7; t = tt(d); src = sum(saw(midi(n), d, c) for n in (62, 66, 69) for c in (-8, 8)) / 6
+    place(out, vowel(src, 'ah') * np.minimum(t / .3, 1) * np.minimum((d - t) / .8, 1) * 1.1, SR * .15)
+    return reverb(out, make_ir(1.6, 58, stereo=False))[:len(out) + int(SR * .7)]
+def s_enrage():
+    out = np.zeros(int(SR * 3.0)); place(out, s_boss()[:int(SR * 2.6)] * .8, 0)
+    for i, f in enumerate([110, 116.54, 155.56]): place(out, brass(f, 2.0, .05, .8, 2400) * .35, SR * .05)
+    place(out, np.sin(sweep_phase(90, 25, 1.6, 3)) * env(1.6, .002, .6), 0)
+    return reverb(out, make_ir(1.8, 59, stereo=False))[:len(out) + int(SR * .6)]
+
+SFX_15 = {
+    'snd_storm': (s_storm, .72), 'snd_fire': (s_fire, .7), 'snd_impact': (s_impact, .95), 'snd_timestop': (s_timestop, .8),
+    'snd_heal': (s_heal, .5), 'snd_wraith': (s_wraith, .6), 'snd_shatter': (s_shatter, .7), 'snd_freeze': (s_freeze, .65),
+    'snd_path': (s_path, .8), 'snd_enrage': (s_enrage, .95),
+}
+
+def hp_loop(x, fc):
+    """High-pass of a loop: filtered twice in a row, so the start already continues the end."""
+    return hp(np.concatenate([x, x]), fc, 1)[len(x):]
+HALF = N // 2                                                                        # eight bars: one round of the chords
+def music_menu():
+    """Quiet theme of the menu: slow harp, low strings and a distant choir over the same chords as the battle."""
+    bar = 4 * BEAT; seg = 2 * bar; T = HALF / SR; t = np.arange(HALF) / SR
+    low, harp, choir, mel = (np.zeros((HALF, 2)) for _ in range(4)); cyc = lambda f: round(f * T) / T
+    for f, g in [(73.42, .3), (110.0, .16)]: low += (np.sin(2 * np.pi * cyc(f) * t) * g * (.8 + .2 * np.sin(2 * np.pi * 2 / T * t)))[:, None]
+    for c in range(2): low[:, c] += lp(loop_noise(HALF), 420, 2) * (.5 + .5 * np.sin(2 * np.pi * (1 + c) / T * t)) * .22
+    for k, (bass, tones) in enumerate(CHORDS):
+        d = seg + 3.0; tp = tt(d); e = np.sin(np.pi * np.clip(tp / d, 0, 1)) ** .8
+        strings = lp(sum(saw(midi(n), d, c) for n in (bass + 12, bass + 19) for c in (-7, 5)) / 4, 900) * e
+        place_circ(low, strings[:, None] * np.array([1.0, .85]), (k * seg - 1.5) * SR, .42)
+        for ch, dets in enumerate([(-10, 4), (-4, 11)]):
+            src = lp(sum(saw(midi(n), d, c, rng.uniform(0, 6.28)) for n in tones[1:4] for c in dets) / 6, 3000, 1)
+            place_circ(choir[:, ch], vowel(src, 'oh' if k % 2 else 'ah') * e, (k * seg - 1.5) * SR, 1.6)
+        for i, step in enumerate([0, 2, 3, 4, 3, 2, 1, 2]):                             # one note per beat
+            note = fade_out(pluck(midi(tones[step]), 3.4, .995, .55), .3) * (1 if i % 4 == 0 else .7); pan = step / 4
+            place_circ(harp, note[:, None] * np.array([1 - pan * .5, .5 + pan * .5]), (k * seg + i * BEAT) * SR, .55)
+    for sb, n in [(0, 81), (6, 77), (8, 74), (14, 77), (16, 79), (22, 74), (24, 76), (28, 73)]:
+        place_circ(mel, bell(midi(n), 5.0, 3.51, 1.3, 1.5)[:, None] * np.array([1.0, .8]), (sb + 1) * BEAT * SR, .2)
+    ir = make_ir(4.0, 61, pre=.03, damp=.5)
+    mix = low * .8 + harp * .6 + reverb_circ(harp, ir) * .9 + choir * .4 + reverb_circ(choir, ir) * .9 + mel * .5 + reverb_circ(mel, ir) * 1.0
+    return fit(hp_loop(mix, 28), .55)
+def music_colossus():
+    """Third battle layer: heavy steps, dissonant brass and a low choir. Exactly half of the battle loop, so it stays in time."""
+    M = np.zeros((HALF, 2)); bar = 4 * BEAT; seg = 2 * bar
+    for b in range(8):
+        for pos, vel in [(0, 1.0), (2, .85), (2.5, .4), (3.5, .6)]:
+            place_circ(M, (drum(92, 34, .4, 1.3, .35) * vel)[:, None] * np.array([1.0, 1.0]), (b * bar + pos * BEAT) * SR, .9)
+        place_circ(M, bell(185 if b % 2 else 196, 1.8, 2.76, 4.0, .5)[:, None] * np.array([.9, .6]), (b * bar + BEAT) * SR, .16)
+    for k, (bass, tones) in enumerate(CHORDS):
+        for i, (pos, semi) in enumerate([(0, 0), (3, 1), (4, 0), (6, -1), (7, 1)]):     # chromatic horn motif on the root
+            d = BEAT * (1.6 if i in (0, 2) else .9); place_circ(M, brass(midi(bass + 12 + semi), d, .05, .2, 1500)[:, None] * np.array([.8, 1.0]), (k * seg + pos * BEAT) * SR, .5)
+        d = seg + 1.5; tp = tt(d); src = sum(saw(midi(bass + 12 + n), d, c) for n in (0, 7, 8) for c in (-9, 6)) / 6
+        place_circ(M, (vowel(src, 'oh') * np.sin(np.pi * np.clip(tp / d, 0, 1)) ** .8)[:, None] * np.array([1.0, .9]), (k * seg - .75) * SR, 1.9)
+    ir = make_ir(2.4, 62, pre=.015, damp=.45)
+    return fit(hp_loop(M * .85 + reverb_circ(M, ir) * .7, 26), .60)
+
+
 # ----------------------------------------------------------------------------- output & registration
 def write_wav(name, data, stereo=False):
     data = np.clip(data, -.97, .97); pcm = (data * 32767).astype('<i2')
@@ -378,15 +497,21 @@ def register(names):
     path.write_text(text, encoding='utf-8', newline='\n')
 
 def main():
+    global rng
     report = '--report' in sys.argv; names = []
-    for name, (gen, peak) in SFX.items():
+    old = '--new' not in sys.argv
+    for name, (gen, peak) in SFX.items() if old else ():
         x = fit(fade_out(gen(), .02), peak); d = write_wav(name, x); update_yy(name, d); names.append(name)
         if report: print(f'{name:12s} {d:5.2f}s peak {np.max(np.abs(x)):.2f} rms {np.sqrt(np.mean(x ** 2)):.3f}')
-    for name, fn in (('snd_ambience', music_ambience), ('snd_battle', music_battle)):
+    for name, fn in (('snd_ambience', music_ambience), ('snd_battle', music_battle)) if old else ():
         x = fn(); d = write_wav(name, x, True); update_yy(name, d, True, True); names.append(name)
         if report:
             seam = np.max(np.abs(x[0] - x[-1])); step = np.max(np.abs(np.diff(x, axis=0)))
             print(f'{name:12s} {d:5.2f}s peak {np.max(np.abs(x)):.2f} rms {np.sqrt(np.mean(x ** 2)):.3f} loop-seam jump {seam:.4f} (max normal step {step:.4f})')
+    for i, (name, (gen, peak)) in enumerate({**SFX_15, 'snd_menu': (music_menu, None), 'snd_colossus': (music_colossus, None)}.items()):
+        rng = np.random.default_rng(1500 + i); music = peak is None
+        x = gen() if music else fit(fade_out(gen(), .02), peak); d = write_wav(name, x, music); update_yy(name, d, music, music); names.append(name)
+        if report: print(f'{name:12s} {d:5.2f}s peak {np.max(np.abs(x)):.2f} rms {np.sqrt(np.mean(x ** 2)):.3f}' + (f' loop-seam jump {np.max(np.abs(x[0] - x[-1])):.4f} (max normal step {np.max(np.abs(np.diff(x, axis=0))):.4f})' if music else ''))
     register(names)
 
 if __name__ == '__main__':

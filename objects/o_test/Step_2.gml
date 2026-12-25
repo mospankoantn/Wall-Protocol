@@ -155,12 +155,13 @@ switch(phase) {
     case 18:
         if(ticks<4)break;
         wp_page("pause");wp_save(true);wp_save(true);
-        campaign_save=json_stringify(wp_read_json(global.file_prefix+"save.json"));
-        campaign_backup=json_stringify(wp_read_json(global.file_prefix+"save.bak"));
         campaign_state=json_stringify(wp_snapshot());   // the file also carries a timestamp (meta)
         wp_action("menu");phase=19;ticks=0;break;
     case 19:
         if(ticks<4)break;
+        // Taken after leaving the battle, because that saves too and renews the timestamp.
+        campaign_save=json_stringify(wp_read_json(global.file_prefix+"save.json"));
+        campaign_backup=json_stringify(wp_read_json(global.file_prefix+"save.bak"));
         wp_action("sandbox");phase=20;ticks=0;break;
     case 20:
         if(ticks<4)break;

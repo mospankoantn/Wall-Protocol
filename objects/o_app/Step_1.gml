@@ -1,4 +1,4 @@
-var _dt=min(delta_time/1000000,.05);
+var _dt=global.test_mode?1/60:min(delta_time/1000000,.05);   // tests show the same animation on every computer
 global.ui_time+=_dt;
 wp_view_update();
 global.notice_time=max(0,global.notice_time-_dt);
@@ -7,7 +7,7 @@ wp_music_update(_dt);
 // Presentation timers: screen shake, overlay fade-in, result reveal.
 global.shake=max(0,global.shake-_dt*1.6);
 global.save_flash=max(0,global.save_flash-_dt);
-var _overlay_pages=["pause","options","language","confirm_new","result","chapters","slots","confirm_overwrite","confirm_delete","choice"];
+var _overlay_pages=["pause","options","language","confirm_new","result","chapters","slots","confirm_overwrite","confirm_delete","choice","setup"];
 global.overlay_t=array_contains(_overlay_pages,global.page)?min(1,global.overlay_t+_dt*7):0;
 global.result_time=global.page=="result"?global.result_time+_dt:0;
 // Room transition (see wp_room_goto): fade out, switch room, fade in. Input is locked meanwhile.
@@ -29,7 +29,7 @@ if(keyboard_check_pressed(vk_escape)) {
         case "language":if(room!=r_boot)wp_page("options");break;
         case "text":wp_action("back");break;
         case "confirm_new":wp_page(global.confirm_kind=="story"?"chapters":"main");break;
-        case "chapters":wp_page("main");break;
+        case "chapters":case "setup":wp_page("main");break;
         case "slots":wp_page(global.return_page);break;
         case "confirm_overwrite":case "confirm_delete":wp_page("slots");break;
     }
