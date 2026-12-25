@@ -23,7 +23,7 @@ if(!global.test_mode&&global.page=="game"&&global.input_lock<=0&&!window_has_foc
 if(global.input_lock>0)exit;
 if(keyboard_check_pressed(vk_escape)) {
     switch(global.page) {
-        case "game":wp_page("pause");break;
+        case "game":if(o_game.aiming)o_game.aiming=false;else wp_page("pause");break;
         case "pause":wp_page("game");break;
         case "options":wp_page(global.return_page);break;
         case "language":if(room!=r_boot)wp_page("options");break;

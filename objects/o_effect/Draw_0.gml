@@ -18,6 +18,10 @@ switch(fx_kind) {
         wp_glow(x,y,radius*(.3+.7*_p),tint,(1-_p)*.22);
         wp_ring_fx(x,y,max(6,radius*_p),tint,(1-_p)*1.1);
         break;
+    case 5:
+        // radius is the width class: 0 a straight streak, 1 chain, 2 thunderbolt.
+        for(_i=0;_i<array_length(fx_points)-1;++_i)wp_bolt(fx_points[_i],fx_points[_i+1],tint,radius,1-_p,seed+_i*31+floor(_p*4)*17);
+        break;
     default:
         for(_i=0;_i<8;++_i) {
             _ang=_i*45+seed;_d=radius*sqrt(_p);

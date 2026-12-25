@@ -35,7 +35,7 @@ function wp_sandbox_setup() {
 function wp_sandbox_spawn(_kind) {
     if(room!=r_test||!instance_exists(o_game))return noone;
     var _r=o_game.route;
-    return wp_spawn(global.enemy_objects[clamp(_kind,0,3)],_r[0][0],_r[0][1]);
+    return wp_spawn(global.enemies[clamp(_kind,0,array_length(global.enemies)-1)].object,_r[0][0],_r[0][1]);
 }
 function wp_sandbox_clear() {
     with(o_enemy)instance_destroy();with(o_projectile)instance_destroy();with(o_effect)instance_destroy();

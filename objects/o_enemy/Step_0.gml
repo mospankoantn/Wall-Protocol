@@ -1,7 +1,25 @@
 if(!wp_active())exit;
-var _dt=wp_dt(),_old_x=x;walk_time+=_dt*move_speed*slow_factor*.24;spawn_t+=_dt;hit_flash=max(0,hit_flash-_dt);
+var _dt=wp_dt(),_old_x=x;spawn_t+=_dt;hit_flash=max(0,hit_flash-_dt);
+// Time stop holds everyone; the Colossus still crawls at half speed.
+if(o_game.stop_t>0)_dt*=enemy_kind==3?.5:0;
 slow_t=max(0,slow_t-_dt);if(slow_t==0)slow_factor=1;
-var _move=move_speed*slow_factor*_dt,_route=o_game.route;
+aura_t=max(0,aura_t-_dt);curse_t=max(0,curse_t-_dt);
+var _speed=freeze_t>0?0:move_speed*min(slow_factor,aura_t>0?.66:1)*(enraged?1.2:1);
+freeze_t=max(0,freeze_t-_dt);
+walk_time+=_dt*_speed*.24;
+if(_speed>0) {
+    if(enemy_kind==6)phase_t+=_dt;
+    if(enemy_kind==5) {
+        // The chanter mends everyone around it (the Colossus only a little).
+        heal_t-=_dt;
+        if(heal_t<=0) {
+            heal_t=2.2;var _healed=false;
+            with(o_enemy)if(id!=other.id&&hp>0&&hp<max_hp&&point_distance(x,y,other.x,other.y)<=110){hp=min(max_hp,hp+max_hp*(enemy_kind==3?.015:.06));wp_fx(x,y-18,3,global.col.red,22);_healed=true;}
+            if(_healed)wp_fx(x,y,1,global.col.red,110);
+        }
+    }
+}
+var _move=_speed*_dt,_route=o_game.route;
 while(_move>0&&path_i<array_length(_route)-1) {
     var _tx=_route[path_i+1][0],_ty=_route[path_i+1][1],_distance=point_distance(x,y,_tx,_ty);
     if(_distance<=_move) {x=_tx;y=_ty;progress+=_distance;_move-=_distance;path_i++;}

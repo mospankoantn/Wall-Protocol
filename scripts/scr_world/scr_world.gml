@@ -7,7 +7,7 @@ function wp_room_setup() {
     wp_ensure(o_game);wp_ensure(o_wave);wp_ensure(o_board);wp_ensure(o_hud);
     // 1.4: the run (survival or a story chapter) decides rules, map layout and visual theme. A save to be loaded decides first.
     if(room==r_test)wp_rules_set(0,0);
-    else if(!is_undefined(global.pending_load))wp_rules_set(wp_save_mode(global.pending_load),wp_save_chapter(global.pending_load));
+    else if(!is_undefined(global.pending_load))wp_rules_set(wp_save_mode(global.pending_load),wp_save_chapter(global.pending_load),wp_save_difficulty(global.pending_load));
     wp_map_apply(room==r_test?0:global.rules.map);
     wp_ensure(o_core,966,475);wp_ensure(o_portal,70,385);
     if(instance_number(o_path_node)<2) {
@@ -64,7 +64,7 @@ function wp_selected_tower() {
 }
 function wp_upgrade_cost(_tower) {return round(global.towers[_tower.tower_kind].cost*(.65+.35*_tower.level));}
 function wp_build(_pad,_kind) {
-    if(!wp_active()||!instance_exists(_pad)||instance_exists(_pad.tower)||_kind<0||_kind>2)return false;
+    if(!wp_active()||!instance_exists(_pad)||instance_exists(_pad.tower)||_kind<0||_kind>=array_length(global.towers))return false;
     var _cost=global.towers[_kind].cost;
     if(o_game.gold<_cost){wp_notice(wp_tr("Not enough aether.","Недостатньо ефіру."));wp_sound(snd_error,.7);return false;}
     o_game.gold-=_cost;
@@ -90,10 +90,11 @@ function wp_sell(_tower) {
 }
 function wp_start_wave() {
     if(room==r_test&&wp_active()&&!o_wave.active)o_game.wave=o_sandbox.test_wave-1;
-    if(!wp_active()||!instance_exists(o_wave)||o_wave.active||o_game.wave>=global.rules.total)return false;
-    o_game.wave++;
+    if(!wp_can_start_wave())return false;
+    var _early=o_wave.active,_bonus=_early?wp_early_bonus():0;
+    o_game.gold+=_bonus;o_game.wave++;
     o_wave.queue=wp_wave_list(o_game.wave);o_wave.spawn_index=0;o_wave.spawn_timer=.6;o_wave.active=true;o_wave.banner_t=2.4;o_wave.caption=wp_wave_caption(o_game.wave);
-    wp_notice(wp_tr("Wave ","Хвиля ")+string(o_game.wave)+wp_tr(" approaches."," наближається."));wp_sound(snd_horn,.9);wp_sound(snd_wave,.7);
+    wp_notice(_early?wp_tr("Called early. Aether +","Виклик достроково. Ефір +")+string(_bonus):wp_tr("Wave ","Хвиля ")+string(o_game.wave)+wp_tr(" approaches."," наближається."));wp_sound(snd_horn,.9);wp_sound(snd_wave,.7);
     return true;
 }
 function wp_fx(_x,_y,_kind,_color,_radius=30) {
@@ -106,7 +107,7 @@ function wp_room_goto(_room) {
     if(global.fade_dir>0)return;
     global.fade_room=_room;global.fade_dir=1;
 }
-function wp_shake(_amount) { if(global.effects)global.shake=max(global.shake,_amount); }
+function wp_shake(_amount) { if(global.effects&&global.shake_on)global.shake=max(global.shake,_amount); }
 // A translucent copy of a fallen enemy that rises and dissolves.
 function wp_ghost(_enemy) {
     if(!global.effects)return;
@@ -123,8 +124,12 @@ function wp_cycle_target(_tower) {
     wp_sound(snd_click,.5);
     return true;
 }
-function wp_damage(_enemy,_damage) {
-    if(!instance_exists(_enemy)||_enemy.hp<=0)return;
+// _magic: weakened by the ward of the enemy instead of its armour; _pierce ignores both.
+function wp_damage(_enemy,_damage,_magic=false,_pierce=false) {
+    if(!instance_exists(_enemy)||_enemy.hp<=0||wp_phased(_enemy))return;
+    var _def=global.enemies[_enemy.enemy_kind];
+    if(!_pierce)_damage=max(_damage*.25,_damage-(_magic?_def.ward:_def.armor));
+    if(_enemy.curse_t>0)_damage*=1.3;
     _enemy.hp-=_damage;_enemy.hit_flash=.12;
     if(_enemy.hp<=0) {
         o_game.gold+=_enemy.reward;o_game.kills++;
@@ -134,14 +139,21 @@ function wp_damage(_enemy,_damage) {
         if(_enemy.enemy_kind==3){wp_fx(_enemy.x,_enemy.y,1,global.col.purple,130);wp_fx(_enemy.x,_enemy.y,0,global.col.gold,70);wp_shake(.55);}
         wp_ghost(_enemy);
         instance_destroy(_enemy);
-    }
+    } else if(_enemy.enemy_kind==3&&!_enemy.enraged&&_enemy.hp<=_enemy.max_hp*.5)wp_boss_enrage(_enemy);
 }
-// Keeps the best victory: more stars first, then the faster time. Stored with the settings.
+// Keeps the best survival result of every difficulty: more stars first, then the faster time; the best wave when endless.
 function wp_record_result() {
-    var _stars=wp_rating(o_game.base_hp),_time=o_game.elapsed;
-    var _better=_stars>global.best_stars||(_stars==global.best_stars&&(global.best_time<=0||_time<global.best_time));
-    if(!_better)return;
-    global.best_stars=_stars;global.best_time=_time;o_game.new_record=true;
+    var _r=global.records,_d=global.difficulty;
+    if(global.rules.endless) {
+        var _held=o_game.wave-(o_wave.active?1:0);
+        if(_held<=_r.endless[_d])return;
+        _r.endless[_d]=_held;
+    } else {
+        var _stars=wp_rating(o_game.base_hp),_time=o_game.elapsed;
+        if(!(_stars>_r.stars[_d]||(_stars==_r.stars[_d]&&(_r.times[_d]<=0||_time<_r.times[_d]))))return;
+        _r.stars[_d]=_stars;_r.times[_d]=_time;
+    }
+    o_game.new_record=true;
     wp_settings_save();
 }
 function wp_end_run(_result) {
@@ -149,7 +161,8 @@ function wp_end_run(_result) {
     o_game.result=_result;o_game.base_hp=max(0,o_game.base_hp);wp_page("result");
     wp_sound(_result==1?snd_victory:snd_defeat);
     if(room==r_test)return;
-    if(_result==1) {
+    if(global.rules.endless)wp_record_result();
+    else if(_result==1) {
         if(global.mode==1)wp_story_record(global.chapter,wp_rating(o_game.base_hp),o_game.elapsed);
         else wp_record_result();
     }

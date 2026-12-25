@@ -1,6 +1,6 @@
 # Runs the integration test suites of the packaged game at the same time; every suite must pass.
 param(
-    [string[]]$Suites=@('campaign1','campaign2','screens_uk','screens_en','core','sandbox','story'),
+    [string[]]$Suites=@('campaign1','battles_uk','battles_en','campaign2','screens_uk','screens_en','content','core','sandbox','story'),
     [int]$Parallel=5,
     [int]$TimeoutSeconds=180
 )
@@ -10,6 +10,9 @@ $package=Join-Path $projectRoot 'build\package'
 $testDir=Join-Path $env:LOCALAPPDATA 'Wall_Protocol'
 $outputDir=Join-Path $projectRoot 'build\verification'
 New-Item -ItemType Directory -Force -Path $outputDir | Out-Null
+# Real saves of older versions for the content suite.
+New-Item -ItemType Directory -Force -Path $testDir | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'fixtures') -Filter '*.json' | ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $testDir "wp_test_content_$($_.Name)") -Force}
 $queue=[Collections.Generic.Queue[string]]::new([string[]]$Suites)
 $running=@();$failed=@();$checks=0
 while($queue.Count -or $running.Count) {

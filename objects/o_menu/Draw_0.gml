@@ -15,9 +15,9 @@ wp_text(76,193,"PROTOCOL",fnt_title,global.col.text);
 wp_rule(80,287,360);
 wp_text(80,302,wp_tr("Hold the line. Keep the light.","Втримай рубіж. Збережи світло."),fnt_ui,global.col.muted);
 wp_text(80,728,WP_VERSION+"  /  "+wp_tr("THE LAST WARD","ОСТАННІЙ ОБЕРІГ"),fnt_ui,global.col.muted);
-if(global.page=="main"&&global.best_stars>0) {
-    wp_stars(94,709,global.best_stars,9);
-    wp_text(80+66+14,698,wp_tr("Best: ","Рекорд: ")+wp_clock(global.best_time),fnt_ui,global.col.gold);
+if(global.page=="main"&&global.records.stars[1]>0) {
+    wp_stars(94,709,global.records.stars[1],9);
+    wp_text(80+66+14,698,wp_tr("Best: ","Рекорд: ")+wp_clock(global.records.times[1]),fnt_ui,global.col.gold);
 }
 wp_text(1288,728,wp_tr("Mouse or Tab + Enter","Миша або Tab + Enter"),fnt_ui,global.col.muted,fa_right);
 if(global.effects) {

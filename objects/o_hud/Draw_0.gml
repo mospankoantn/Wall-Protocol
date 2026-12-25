@@ -20,7 +20,7 @@ for(var _tick=1;_tick<20;++_tick)draw_line(434+_tick*10,46,434+_tick*10,55);
 draw_set_alpha(1);draw_set_color(global.col.line);draw_rectangle(434,46,634,55,true);
 wp_text(653,35,string(max(0,_g.base_hp))+" / 20",fnt_ui,_low?global.col.red:global.col.text);
 wp_text(819,15,wp_tr("WAVE","ХВИЛЯ"),fnt_ui,global.col.muted);
-wp_text(819,41,string(_g.wave)+" / "+string(global.rules.total),fnt_ui,global.col.gold);
+wp_text(819,41,string(_g.wave)+(global.rules.endless?"":" / "+string(global.rules.total)),fnt_ui,global.col.gold);
 draw_set_color(global.col.bg);draw_rectangle(886,46,970,55,false);
 var _gold_hi=merge_color(global.col.gold,c_white,.4);
 draw_rectangle_color(886,46,886+84*_progress,55,_gold_hi,_gold_hi,global.col.gold,global.col.gold,false);
@@ -38,14 +38,15 @@ wp_text(1084,288,o_wave.active?wp_tr("CURRENT ASSAULT","ПОТОЧНИЙ ШТУ�
 if(o_wave.active)wp_text(1342,288,wp_tr(string(_left)+" left","ще "+string(_left)),fnt_ui,global.col.muted,fa_right);
 // Composition of the wave as enemy icons with counts. Hover an icon to read the enemy name.
 var _counts=wp_wave_counts(room==r_test?o_sandbox.test_wave:clamp(_g.wave+(o_wave.active?0:1),1,global.rules.total));
-var _names=[wp_tr("Risen","Мерці"),wp_tr("Brutes","Громили"),wp_tr("Runners","Бігуни"),wp_tr("Colossus","Колос")];
-var _slot=0;
-for(var _k=0;_k<4;++_k) {
+var _slot=0,_step=0;
+for(var _k=0;_k<array_length(_counts);++_k)if(_counts[_k]>0)_step++;
+_step=min(64,258/max(1,_step));
+for(var _k=0;_k<array_length(_counts);++_k) {
     if(_counts[_k]<=0)continue;
-    var _sx=1084+_slot*64;
-    wp_spr(global.enemy_sprites[_k],0,_sx+14,332,.48,.48,0,c_white,1);
-    wp_text(_sx+32,320,string(_counts[_k]),fnt_ui,global.col.text);
-    if(point_in_rectangle(global.mx,global.my,_sx,314,_sx+62,350))wp_text(1084,352,_names[_k],fnt_ui,global.col.muted);
+    var _sx=1084+_slot*_step;
+    wp_spr(global.enemies[_k].sprite,0,_sx+12,332,.44,.44,0,c_white,1);
+    wp_text(_sx+26,320,string(_counts[_k]),fnt_ui,global.col.text);
+    if(point_in_rectangle(global.mx,global.my,_sx,314,_sx+_step-2,350))wp_text(1084,352,wp_enemy_name(_k),fnt_ui,global.col.muted);
     _slot++;
 }
 var _tower=wp_selected_tower(),_pad=_g.selected_pad;
@@ -53,8 +54,7 @@ wp_panel(0,696,1060,72,.94);
 if(instance_exists(_pad)) {
     wp_text(28,708,instance_exists(_tower)?wp_tower_name(_tower.tower_kind)+"  /  "+wp_tr("Level ","Рівень ")+string(_tower.level):wp_tr("Empty foundation / Choose a defense","Вільна основа / Оберіть оборону"),fnt_ui,global.col.gold);
     if(instance_exists(_tower)) {
-        var _cfg=global.towers[_tower.tower_kind];
-        wp_text(28,738,wp_tr("Damage ","Шкода ")+string(round(_cfg.damage*(1+(_tower.level-1)*.58)))+"   /   "+wp_tr("Range ","Радіус ")+string(_cfg.range+(_tower.level-1)*10),fnt_ui,global.col.muted);
+        wp_text(28,738,wp_tr("Damage ","Шкода ")+string(round(wp_tower_damage(_tower.tower_kind,_tower.level,_tower.spec)))+"   /   "+wp_tr("Range ","Радіус ")+string(wp_tower_range(_tower.tower_kind,_tower.level,_tower.spec)),fnt_ui,global.col.muted);
     }
 } else {
     wp_text(28,710,wp_tr("Select a stone foundation to raise a tower.","Оберіть кам'яну основу, щоб збудувати вежу."),fnt_ui,global.col.gold);
@@ -72,14 +72,14 @@ if(global.page=="game"&&room!=r_test)with(o_button) {
         // Preview of what the next level changes (same formulas as o_tower / o_projectile).
         var _up=wp_selected_tower();
         if(instance_exists(_up)&&_up.level<3) {
-            var _uk=_up.tower_kind,_uc=global.towers[_uk],_l=_up.level;
+            var _uk=_up.tower_kind,_l=_up.level;
             wp_panel(708,555,335,132,.98);
             wp_text(724,568,wp_tower_name(_uk)+"  /  "+wp_tr("Level ","Рівень ")+string(_l)+" > "+string(_l+1),fnt_ui,global.col.gold);
-            wp_text(724,599,wp_tr("Damage ","Шкода ")+string(round(_uc.damage*(1+(_l-1)*.58)))+" > "+string(round(_uc.damage*(1+_l*.58))),fnt_ui,global.col.text);
-            wp_text(724,626,wp_tr("Range ","Радіус ")+string(_uc.range+(_l-1)*10)+" > "+string(_uc.range+_l*10),fnt_ui,global.col.text);
-            if(_uk==0)wp_text(724,653,wp_tr("Shot every ","Постріл кожні ")+string(round(_uc.rate/(1+(_l-1)*.12)*100)/100)+" > "+string(round(_uc.rate/(1+_l*.12)*100)/100)+wp_tr(" s"," с"),fnt_ui,global.col.teal);
-            else if(_uk==1)wp_text(724,653,wp_tr("Blast radius ","Радіус вибуху ")+string(58+(_l-1)*7)+" > "+string(58+_l*7),fnt_ui,global.col.teal);
-            else wp_text(724,653,wp_tr("Slow ","Сповільнення ")+string(round((1-max(.42,.6-(_l-1)*.07))*100))+"% > "+string(round((1-max(.42,.6-_l*.07))*100))+"%",fnt_ui,global.col.teal);
+            wp_text(724,599,wp_tr("Damage ","Шкода ")+string(round(wp_tower_damage(_uk,_l)))+" > "+string(round(wp_tower_damage(_uk,_l+1))),fnt_ui,global.col.text);
+            wp_text(724,626,wp_tr("Range ","Радіус ")+string(wp_tower_range(_uk,_l))+" > "+string(wp_tower_range(_uk,_l+1)),fnt_ui,global.col.text);
+            if(_uk==0||_uk==3)wp_text(724,653,wp_tr("Shot every ","Постріл кожні ")+string(round(wp_tower_rate(_uk,_l)*100)/100)+" > "+string(round(wp_tower_rate(_uk,_l+1)*100)/100)+wp_tr(" s"," с"),fnt_ui,global.col.teal);
+            else if(_uk==1)wp_text(724,653,wp_tr("Blast radius ","Радіус вибуху ")+string(wp_tower_radius(1,_l))+" > "+string(wp_tower_radius(1,_l+1)),fnt_ui,global.col.teal);
+            else wp_text(724,653,wp_tr("Slow ","Сповільнення ")+string(round((1-wp_tower_slow(_l))*100))+"% > "+string(round((1-wp_tower_slow(_l+1))*100))+"%",fnt_ui,global.col.teal);
         }
     }
 }

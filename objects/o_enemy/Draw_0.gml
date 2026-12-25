@@ -1,4 +1,4 @@
-var _in=clamp(spawn_t/.5,0,1),_sh=[15,19,13,32][enemy_kind];
+var _in=clamp(spawn_t/.5,0,1),_sh=global.enemies[enemy_kind].size;
 draw_set_color(c_black);draw_set_alpha(.32*_in);draw_ellipse(x-_sh,y-_sh*.47,x+_sh,y+_sh*.47,false);draw_set_alpha(1);
 var _tint=hit_flash>0?merge_color(c_white,global.col.gold,.65):(slow_t>0?make_color_rgb(150,226,255):c_white);
 if(enemy_kind==3){wp_glow(x,y-4,52,global.col.purple,.18+.07*sin(global.ui_time*4));}

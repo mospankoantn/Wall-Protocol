@@ -9,19 +9,26 @@
 //   hpmult  enemy HP multiplier    offset  added to the wave number for enemy strength and composition
 //   flavor  enemy mix (0 balanced, 1 brutes, 2 runners, 3 brutes+runners, 4 everything)
 //   boss    waves that end with a Bone Colossus
-function wp_rules_for(_mode,_chapter) {
-    if(_mode!=1)return {map:0,total:8,gold:280,hpmult:1,offset:0,flavor:0,boss:[8]};
-    switch(clamp(_chapter,0,WP_CHAPTERS-1)) {
-        case 0: return {map:0,total:5,gold:300,hpmult:.85,offset:0,flavor:0,boss:[]};
-        case 1: return {map:1,total:6,gold:420,hpmult:.85,offset:1,flavor:1,boss:[]};
-        case 2: return {map:2,total:7,gold:320,hpmult:1.2,offset:1,flavor:2,boss:[]};
-        case 3: return {map:3,total:8,gold:340,hpmult:1.15,offset:1,flavor:3,boss:[8]};
+// _mode: 0 survival (eight waves), 1 story chapter, 2 endless survival. _difficulty: 0 calm, 1 standard, 2 relentless.
+function wp_rules_for(_mode,_chapter,_difficulty=1) {
+    var _r={map:0,total:8,gold:280,hpmult:1,offset:0,flavor:0,boss:[8]};
+    if(_mode==1)switch(clamp(_chapter,0,WP_CHAPTERS-1)) {
+        case 0: _r={map:0,total:5,gold:300,hpmult:.85,offset:0,flavor:5,boss:[]};break;
+        case 1: _r={map:1,total:6,gold:420,hpmult:.85,offset:1,flavor:1,boss:[]};break;
+        case 2: _r={map:2,total:7,gold:320,hpmult:1.2,offset:1,flavor:2,boss:[]};break;
+        case 3: _r={map:3,total:8,gold:340,hpmult:1.15,offset:1,flavor:3,boss:[8]};break;
+        default: _r={map:4,total:10,gold:380,hpmult:1.8,offset:2,flavor:4,boss:[5,10]};
     }
-    return {map:4,total:10,gold:380,hpmult:1.8,offset:2,flavor:4,boss:[5,10]};
+    _r.endless=_mode==2;
+    if(_r.endless)_r.total=999;
+    _r.hpmult*=[.75,1,1.3][_difficulty];
+    _r.gold=round(_r.gold*[1.25,1,.9][_difficulty]);
+    _r.reward=[1.15,1,.92][_difficulty];
+    return _r;
 }
-function wp_rules_set(_mode,_chapter) {
-    global.mode=_mode;global.chapter=_chapter;
-    global.rules=wp_rules_for(_mode,_chapter);
+function wp_rules_set(_mode,_chapter,_difficulty=1) {
+    global.mode=_mode;global.chapter=_chapter;global.difficulty=_difficulty;
+    global.rules=wp_rules_for(_mode,_chapter,_difficulty);
 }
 // Difficulty step of a wave (wave number plus the chapter offset).
 function wp_wave_eff(_wave) { return _wave+global.rules.offset; }
@@ -199,9 +206,10 @@ function wp_story_open() {
     wp_page("chapters");
 }
 // Starts a story chapter from the beginning. _skip=true jumps over the briefing (retry).
-function wp_story_start(_chapter,_skip=false) {
+// Without _difficulty: the player's current choice.
+function wp_story_start(_chapter,_skip=false,_difficulty=undefined) {
     global.pending_load=undefined;global.resume_text=false;
-    wp_rules_set(1,clamp(_chapter,0,WP_CHAPTERS-1));
+    wp_rules_set(1,clamp(_chapter,0,WP_CHAPTERS-1),is_undefined(_difficulty)?global.diff_pref:_difficulty);
     global.skip_brief=_skip;
     wp_room_goto(r_game);
 }

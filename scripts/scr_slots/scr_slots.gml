@@ -19,14 +19,14 @@ function wp_slot_read(_slot) {
 }
 // Summary shown on a slot card. state: "empty", "ok", "recovered" (read from the backup) or "damaged".
 function wp_slot_info(_slot) {
-    var _info={state:"empty",mode:0,chapter:0,wave:0,total:8,hp:20,gold:0,elapsed:0,stamp:0};
+    var _info={state:"empty",mode:0,chapter:0,wave:0,total:8,hp:20,gold:0,elapsed:0,stamp:0,difficulty:1};
     if(!wp_slot_exists(_slot))return _info;
     var _r=wp_slot_read(_slot);
     if(is_undefined(_r)){_info.state="damaged";return _info;}
     var _s=_r.data;
     _info.state=_r.recovered?"recovered":"ok";
     _info.mode=wp_save_mode(_s);_info.chapter=wp_save_chapter(_s);
-    _info.wave=_s.wave;_info.total=wp_rules_for(_info.mode,_info.chapter).total;
+    _info.wave=_s.wave;_info.total=wp_rules_for(_info.mode,_info.chapter).total;_info.difficulty=wp_save_difficulty(_s);
     _info.hp=_s.hp;_info.gold=_s.gold;_info.elapsed=_s.elapsed;
     _info.stamp=wp_save_stamp(_s);
     return _info;
@@ -107,7 +107,7 @@ function wp_slot_title(_slot) {
     var _i=global.slot_info[_slot];
     var _head=wp_slot_name(_slot);
     if(_i.state=="empty"||_i.state=="damaged")return _head;
-    return _head+"   -   "+(_i.mode==1?wp_roman(_i.chapter)+"  "+wp_chapter_title(_i.chapter):wp_tr("Survival","Виживання"));
+    return _head+"   -   "+(_i.mode==1?wp_roman(_i.chapter)+"  "+wp_chapter_title(_i.chapter):(_i.mode==2?wp_tr("Endless","Нескінченна варта"):wp_tr("Survival","Виживання")))+"   -   "+wp_difficulty_name(_i.difficulty);
 }
 function wp_slot_detail(_slot) {
     var _i=global.slot_info[_slot];
@@ -115,7 +115,7 @@ function wp_slot_detail(_slot) {
         case "empty":return _slot==0?wp_tr("No autosave yet.","Автозбереження ще немає."):wp_tr("Empty slot","Порожній слот");
         case "damaged":return wp_tr("Damaged save - it cannot be loaded. You can delete it.","Пошкоджене збереження - його неможливо завантажити. Можна видалити.");
     }
-    return wp_tr("Wave ","Хвиля ")+string(_i.wave)+" / "+string(_i.total)+"     "+wp_tr("Core ","Ядро ")+string(_i.hp)+" / 20     "+wp_tr("Aether ","Ефір ")+string(_i.gold)+"     "+wp_clock(_i.elapsed);
+    return wp_tr("Wave ","Хвиля ")+string(_i.wave)+(_i.mode==2?"":" / "+string(_i.total))+"     "+wp_tr("Core ","Ядро ")+string(_i.hp)+" / 20     "+wp_tr("Aether ","Ефір ")+string(_i.gold)+"     "+wp_clock(_i.elapsed);
 }
 function wp_slot_date(_slot) {
     var _i=global.slot_info[_slot];

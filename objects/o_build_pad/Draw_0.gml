@@ -7,6 +7,6 @@ if(_selected) {
     // Hovering a build button previews that tower's range on this foundation.
     preview_kind=-1;
     if(!instance_exists(tower))with(o_button)if(hovered&&string_copy(action,1,5)=="build")other.preview_kind=real(string_char_at(action,6));
-    var _range=instance_exists(tower)?global.towers[tower.tower_kind].range+(tower.level-1)*10:(preview_kind>=0?global.towers[preview_kind].range:175);
+    var _range=instance_exists(tower)?wp_tower_range(tower.tower_kind,tower.level,tower.spec):(preview_kind>=0?wp_tower_range(preview_kind,1):175);
     draw_set_color(global.col.teal);draw_set_alpha(.06);draw_circle(x,y,_range,false);draw_set_alpha(.35);draw_circle(x,y,_range,true);draw_set_alpha(1);
 }

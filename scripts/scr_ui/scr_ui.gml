@@ -171,10 +171,10 @@ function wp_button_label(_action) {
         case "load":return wp_tr("Load game","Завантажити гру");
         case "menu":return room==r_test||(instance_exists(o_game)&&o_game.result!=0)?wp_tr("Main menu","Головне меню"):wp_tr("Save & main menu","Зберегти й до меню");
         case "text_next":return wp_tr("Next page","Наступна сторінка");
-        case "wave":return instance_exists(o_wave)&&o_wave.active?wp_tr("Wave in progress","Хвиля триває"):wp_tr("Start wave  [Space]","Почати хвилю [Пробіл]");
+        case "wave":return instance_exists(o_wave)&&o_wave.active?(wp_can_start_wave()?wp_tr("Call early [Space]  +","Виклик раніше [Пробіл]  +")+string(wp_early_bonus()):wp_tr("Wave in progress","Хвиля триває")):wp_tr("Start wave  [Space]","Почати хвилю [Пробіл]");
         case "speed":return wp_tr("Speed ","Темп ")+string(o_game.time_scale)+"x";
         case "pause":return wp_tr("Pause [Esc]","Пауза [Esc]");
-        case "build0":case "build1":case "build2":
+        case "build0":case "build1":case "build2":case "build3":
             var _k=real(string_char_at(_action,6));return string(_k+1)+"  "+wp_tower_name(_k)+"   "+string(global.towers[_k].cost);
         case "upgrade":
             var _t=wp_selected_tower();
@@ -199,8 +199,10 @@ function wp_button_enabled(_action) {
             // Load: any readable slot. Save: manual slots only (the autosave belongs to the game).
             return global.slot_mode=="load"?(_state=="ok"||_state=="recovered"):_slot>0;
         case "delslot0":case "delslot1":case "delslot2":case "delslot3":return global.slot_info[real(string_char_at(_action,8))].state!="empty";
-        case "wave":return instance_exists(o_wave)&&!o_wave.active&&(room==r_test||o_game.wave<global.rules.total);
-        case "build0":case "build1":case "build2":
+        case "wave":return wp_can_start_wave();
+        case "ability0":case "ability1":return wp_ability_ready(real(string_char_at(_action,8)));
+        case "spec1":case "spec2":var _t=wp_selected_tower();return instance_exists(_t)&&_t.level==3&&o_game.gold>=wp_spec_cost(_t.tower_kind);
+        case "build0":case "build1":case "build2":case "build3":
             var _k=real(string_char_at(_action,6));
             return instance_exists(o_game.selected_pad)&&!instance_exists(wp_selected_tower())&&o_game.gold>=global.towers[_k].cost;
         case "upgrade":var _t=wp_selected_tower();return instance_exists(_t)&&_t.level<3&&o_game.gold>=wp_upgrade_cost(_t);
@@ -233,7 +235,7 @@ function wp_action(_action) {
             global.confirm_kind="survival";
             if(file_exists(global.file_prefix+"save.json")) wp_page("confirm_new");else wp_new_game();break;
         case "confirm_new":if(global.confirm_kind=="story")wp_story_start(global.story_sel);else wp_new_game();break;
-        case "retry":if(global.mode==1)wp_story_start(global.chapter,true);else wp_new_game();break;
+        case "retry":if(global.mode==1)wp_story_start(global.chapter,true,global.difficulty);else wp_new_game(global.mode,global.difficulty);break;
         case "cancel":wp_page(global.confirm_kind=="story"?"chapters":"main");break;
         case "quit":game_end();break;
         case "options":global.return_page=global.page;wp_page("options");break;
@@ -259,9 +261,11 @@ function wp_action(_action) {
             if(room!=r_test&&instance_exists(o_game)&&o_game.result==0)if(!wp_save())break;
             global.pending_load=undefined;wp_room_goto(r_menu);break;
         case "wave":wp_start_wave();break;
-        case "speed":o_game.time_scale=o_game.time_scale==1?2:1;break;
-        case "build0":case "build1":case "build2":wp_build(o_game.selected_pad,real(string_char_at(_action,6)));break;
+        case "speed":o_game.time_scale=o_game.time_scale mod 3+1;break;
+        case "build0":case "build1":case "build2":case "build3":wp_build(o_game.selected_pad,real(string_char_at(_action,6)));break;
         case "upgrade":wp_upgrade(wp_selected_tower());break;
+        case "spec1":case "spec2":wp_specialize(wp_selected_tower(),real(string_char_at(_action,5)));break;
+        case "ability0":case "ability1":wp_ability_use(real(string_char_at(_action,8)));break;
         case "sell":wp_sell(wp_selected_tower());break;
         case "target":wp_cycle_target(wp_selected_tower());break;
     }
@@ -290,4 +294,18 @@ function wp_view_update() {
         global.mx=(window_mouse_get_x()-_p[0])/(_p[2]-_p[0])*WP_W;
         global.my=(window_mouse_get_y()-_p[1])/(_p[3]-_p[1])*WP_H;
     }
+}
+
+// Jagged light between two points (lightning); _width 0 draws a straight streak.
+function wp_bolt(_a,_b,_color,_width,_alpha,_seed) {
+    var _n=_width==0?1:max(3,round(point_distance(_a[0],_a[1],_b[0],_b[1])/18)),_dir=point_direction(_a[0],_a[1],_b[0],_b[1])+90,_px=_a[0],_py=_a[1];
+    gpu_set_blendmode(bm_add);
+    for(var _i=1;_i<=_n;++_i) {
+        var _t=_i/_n,_o=_i==_n?0:(wp_hash(_seed,_i)-.5)*20,_x=lerp(_a[0],_b[0],_t)+lengthdir_x(_o,_dir),_y=lerp(_a[1],_b[1],_t)+lengthdir_y(_o,_dir);
+        draw_set_color(_color);draw_set_alpha(.3*_alpha);draw_line_width(_px,_py,_x,_y,7+_width*4);
+        draw_set_color(c_white);draw_set_alpha(.95*_alpha);draw_line_width(_px,_py,_x,_y,1.5+_width);
+        _px=_x;_py=_y;
+    }
+    gpu_set_blendmode(bm_normal);draw_set_alpha(1);
+    wp_glow(_b[0],_b[1],22+_width*8,_color,.7*_alpha);
 }
